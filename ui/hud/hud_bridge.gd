@@ -1,9 +1,12 @@
 class_name HudBridge
 extends Node
 
+## Root of the HUD: holds the health bar, the experience bar and the gold label, and gives them their starting
+## values when it is ready.
+
 @onready var health_bar: HealthBar = $HealthBar
 @onready var experience_bar: ExperienceBar = $ExperienceBar
-@onready var gold_label: Label = $GoldLabel
+@onready var gold_label: GoldLabel = $GoldLabel
 
 
 func _ready() -> void:

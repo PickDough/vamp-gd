@@ -2,6 +2,9 @@
 class_name ColorTexture
 extends ImageTexture
 
+## A solid-color texture resource: an ImageTexture of `size` filled with `color`, rebuilt whenever either one
+## changes, in the editor too.
+
 @export var color: Color = Color.WHITE:
 	set(val):
 		color = val

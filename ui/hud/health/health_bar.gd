@@ -1,6 +1,10 @@
 @tool
 extends TextureProgressBar
 
+## The HUD's health bar: a TextureProgressBar filled to health / max_health, with the current health in its Label
+## child. Health stays within 0 to max_health, and changing max_health keeps the same fraction filled. The fill
+## texture is resized to the bar's custom minimum size. Runs in the editor so the inspector previews it.
+
 @export var health: float:
 	set(val):
 		health = clamp(val, 0.0, max_health) if max_health > 0.0 else maxf(val, 0.0)

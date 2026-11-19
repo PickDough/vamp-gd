@@ -1,6 +1,9 @@
 @tool
 extends ProgressBar
 
+## The HUD's experience bar: a ProgressBar filled to experience_progress (0 to 100), with its Label child showing
+## "level/max_level". Runs in the editor so the inspector previews it.
+
 @export_range(0.0, 100.0, 0.01) var experience_progress: float:
 	set(val):
 		experience_progress = val
