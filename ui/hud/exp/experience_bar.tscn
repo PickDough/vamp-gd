@@ -1,0 +1,27 @@
+[gd_scene load_steps=2 format=3 uid="uid://mtkx8658rgru"]
+
+[ext_resource type="Script" uid="uid://dlv8noh5uol8w" path="res://ui/hud/exp/experience_bar.gd" id="1_yj3fd"]
+
+[node name="ExperienceBar" type="ProgressBar"]
+custom_minimum_size = Vector2(100, 25)
+value = 1.0
+show_percentage = false
+script = ExtResource("1_yj3fd")
+experience_progress = 1.0
+level = 1
+max_level = 99
+
+[node name="Label" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -11.5
+offset_right = 20.0
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+text = "1/99"

@@ -104,15 +104,54 @@ func _refresh_path() -> void:
 ## Formatting
 
 - Tabs for indentation, LF line endings, UTF-8, one newline at the end of the file.
-- Lines at most 120 characters. Wrap inside parentheses; continuation lines get two extra indents (one for
-  arrays, dictionaries and enums).
+- Lines at most 120 characters. How long lines wrap (and where commas, brackets and continuation indents go) is
+  whatever the formatter produces.
 - Two blank lines between functions; one blank line inside a function to separate steps.
 - Trailing comma on the last item of multiline arrays, dictionaries, enums and argument lists.
 - `and`, `or`, `not`, never `&&`, `||`, `!`.
 - Double quotes, unless single quotes avoid escaping.
 - Write numbers in full: `0.6`, `13.0`, `1_000_000`.
 - One statement per line; the ternary `a if condition else b` is the only exception.
-- Run the formatter on save and don't hand-format against it.
+- Run the formatter on save and don't hand-format against it (see below).
+
+### The formatter
+
+`tools/lint/gdformat.py` formats a file in two steps:
+
+1. GDQuest's [gdscript-formatter](https://github.com/GDQuest/GDScript-formatter) lays out the code at 120
+   columns. It can't parse Redot-only syntax (`T?`, `uses`, `trait_name`), so the script hides that syntax behind
+   placeholders while it runs; struct files skip this step. Trailing `# lint-ignore:` comments stay on their line.
+2. It sorts top-level declarations into the order from [File layout](#file-layout) (the same rules `lint.py`
+   checks) and sets the blank lines between them: none inside a group (or one, if you put one there to group
+   related members), one between groups, two around functions. Comments and annotations directly above a
+   declaration move with it. Files with `#region` markers keep their order.
+
+```bash
+python3 tools/lint/gdformat.py FILE.gd ...          # format in place
+python3 tools/lint/gdformat.py --check FILE.gd ...  # list files that would change
+```
+
+The gdscript-formatter binary comes from the `godot-format` editor extension (or `PATH`, or
+`GDSCRIPT_FORMATTER`); without it only step 2 runs.
+
+### VS Code and Cursor
+
+`tools/vscode-gdscript/` is a small local extension that runs both scripts in the editor: it is the GDScript
+formatter (format on save is on in `.vscode/settings.json`) and it shows `lint.py`'s style findings in the
+Problems panel when a file is opened or saved. **GDScript: Lint Whole Project** adds the engine pass for the whole
+project, and **GDScript: Format Whole Project** formats every script. Install it once (keep `godot-format`
+installed too; it provides the gdscript-formatter binary):
+
+```bash
+python3 tools/vscode-gdscript/package.py
+cursor --install-extension tools/vscode-gdscript/vscode-gdscript-tools.vsix
+```
+
+Use `code --install-extension` for VS Code. Rebuild and reinstall after changing the extension. Its "Vamp GDScript
+Tools" output channel logs every format and lint run.
+
+Editors never format a file saved by `files.autoSave: afterDelay`, so the workspace sets autosave to
+`onFocusChange`: files format when you leave them (or on Cmd+S), not while you type.
 
 ## Scenes and nodes
 
@@ -207,9 +246,11 @@ python3 tools/lint/lint.py
 Pass file paths to report only those files, or `--no-engine` to skip the slower engine pass. Findings print as
 `path:line:column: rule: message`. Silence a single line with a trailing `# lint-ignore: rule`.
 
-In VS Code, run the **lint GDScript** task; findings show in the Problems panel.
+In VS Code and Cursor the `vscode-gdscript` extension (see [Formatting](#vs-code-and-cursor)) lints each file
+on save; the **lint GDScript** task runs the full lint with findings in the Problems panel.
 
-A pre-commit hook lints the staged `.gd` files and blocks the commit on findings. Enable it once per clone:
+A pre-commit hook checks the staged `.gd` files with `gdformat.py --check` and `lint.py` and blocks the commit on
+unformatted files or findings. Enable it once per clone:
 
 ```bash
 git config core.hooksPath .githooks
@@ -224,9 +265,10 @@ project's `.lazy.lua` automatically). It adds:
 - the GDScript language server and the Redot debug adapter, both served by the Redot editor
 - tree-sitter highlighting for `.gd`, `.tscn`/`.tres` and `.gdshader`
 - `lint.py`'s style rules as diagnostics on save
-- GDQuest's [GDScript formatter](https://github.com/GDQuest/GDScript-formatter) through conform.nvim, the same
-  binary and defaults the VS Code/Cursor `godot-format` extension uses (format on save, or `<leader>cf`). It skips
-  files with Redot-only syntax (`struct_name`, `trait_name`, `uses`, `T?`), which its parser can't read
+- GDQuest's [GDScript formatter](https://github.com/GDQuest/GDScript-formatter) through conform.nvim (format on
+  save, or `<leader>cf`). It skips files with Redot-only syntax (`struct_name`, `trait_name`, `uses`, `T?`), which
+  its parser can't read, and doesn't reorder declarations; `tools/lint/gdformat.py` (see
+  [The formatter](#the-formatter)) does both
 - a `server.pipe` in the project root that Redot uses to open files in the running Neovim
 
 To use it:

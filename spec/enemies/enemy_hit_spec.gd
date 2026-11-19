@@ -62,14 +62,17 @@ func spec() -> void:
 						other_colors.append(other_enemy.tint)
 					tree.process_frame.connect(record_colors)
 					hit_enemy.take_hit(_hit_along(Vector3.RIGHT))
-					var is_flash_color := func(color: Color) -> bool: return color != base_color
-					var flashed := func() -> bool: return hit_colors.any(is_flash_color)
+					var is_flash_color := func(color: Color) -> bool:
+						return color != base_color
+					var flashed := func() -> bool:
+						return hit_colors.any(is_flash_color)
 					if not await wait_until(flashed, "the hit enemy changes color", FLASH_TIMEOUT):
 						return
 					var flash_color: Color = hit_colors.filter(is_flash_color)[0]
 					expect(flash_color.r).to(be_greater_than(flash_color.g))
 
-					var restored := func() -> bool: return hit_enemy.tint == base_color
+					var restored := func() -> bool:
+						return hit_enemy.tint == base_color
 					if not await wait_until(restored, "the hit enemy returns to its color", FLASH_TIMEOUT):
 						return
 					tree.process_frame.disconnect(record_colors)
@@ -89,4 +92,3 @@ func _hit_along(direction: Vector3) -> HitInfo:
 	hit.amount = HIT_AMOUNT
 	hit.hit_direction = direction
 	return hit
-

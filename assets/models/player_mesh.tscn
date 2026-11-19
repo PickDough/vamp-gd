@@ -1,10 +1,11 @@
-[gd_scene format=3 uid="uid://bk0ccn0br1xyt"]
+[gd_scene load_steps=20 format=3 uid="uid://bk0ccn0br1xyt"]
 
 [ext_resource type="PackedScene" uid="uid://cpoy2t7wrlgp8" path="res://assets/blender/dude.blend" id="1_uur0h"]
 [ext_resource type="Material" path="res://actors/player/materials/body.tres" id="2_body"]
 [ext_resource type="Material" path="res://actors/player/materials/limbs.tres" id="3_limbs"]
 [ext_resource type="Material" path="res://actors/player/materials/hands.tres" id="4_hands"]
 [ext_resource type="Material" path="res://actors/player/materials/head.tres" id="5_head"]
+[ext_resource type="Script" path="res://actors/player/player_model.gd" id="6_model"]
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_w6vbd"]
 animation = &"Fall_001"
@@ -99,82 +100,83 @@ transitions = ["Start", "Idle", SubResource("AnimationNodeStateMachineTransition
 graph_offset = Vector2(363.04962, 140.30252)
 
 [node name="PlayerMesh" instance=ExtResource("1_uur0h")]
+script = ExtResource("6_model")
 
 [node name="Skeleton3D" parent="Armature" index="0"]
 bones/0/position = Vector3(2.9103145e-11, 0.88749397, 0.053594247)
-bones/0/rotation = Quaternion(-0.1289089, 0.15823276, 0.021745758, 0.9787094)
-bones/1/rotation = Quaternion(0.00602116, 0.06685342, -0.6772502, 0.7326845)
+bones/0/rotation = Quaternion(-0.13014483, 0.08697477, 0.012357756, 0.9875956)
+bones/1/rotation = Quaternion(0.014585464, 0.057768475, -0.6795493, 0.73120636)
 bones/2/rotation = Quaternion(-0.101126954, -0.016670896, -0.7183046, 0.6881381)
 bones/3/rotation = Quaternion(0.1218213, -0.0017237142, -0.035872716, 0.9919021)
-bones/4/rotation = Quaternion(0.08586188, 0.018113848, 0.69306606, 0.7155131)
+bones/4/rotation = Quaternion(0.061258342, -0.008144188, 0.68881446, 0.7222989)
 bones/5/rotation = Quaternion(-0.101126954, 0.016670886, 0.7183045, 0.6881382)
 bones/6/rotation = Quaternion(0.12182134, 0.0017237385, 0.035872724, 0.9919021)
 bones/7/rotation = Quaternion(0.13072719, -4.896649e-11, -0.0008928155, 0.99141806)
-bones/8/rotation = Quaternion(0.0003624084, 0.06839127, 0.0048054564, 0.997647)
+bones/8/rotation = Quaternion(0.00021694833, 0.038195897, 0.0048142215, 0.9992587)
 bones/9/rotation = Quaternion(0.9956049, -0.00031958116, -0.003399853, -0.093591005)
-bones/11/rotation = Quaternion(-0.34303612, 0.18900476, -0.031003306, 0.91958815)
+bones/11/rotation = Quaternion(-0.352716, 0.11714783, 0.012087187, 0.92828965)
 bones/12/rotation = Quaternion(-0.077296205, -0.002424443, -0.10188011, 0.9917862)
-bones/15/rotation = Quaternion(-0.36613345, 0.1524376, -0.16863328, 0.90237015)
+bones/15/rotation = Quaternion(-0.36593053, 0.07391515, -0.12386381, 0.9193961)
 bones/15/scale = Vector3(1.0000001, 0.99999994, 1)
 bones/16/rotation = Quaternion(-0.07729622, 0.0024244343, 0.10188011, 0.9917862)
 bones/16/scale = Vector3(0.99999994, 1, 0.9999999)
 
 [node name="Hand_L" parent="Armature/Skeleton3D" index="0"]
-transform = Transform3D(-0.8374676, 0.099234946, 0.53740144, 0.07089434, -0.95533717, 0.28688896, 0.54186875, 0.27835888, 0.79302853, 0.5334367, 0.4508394, -0.18896008)
-
-[node name="Arm_L" parent="Armature/Skeleton3D" index="1"]
-transform = Transform3D(-0.83482146, 0.026176658, 0.54989785, -0.00036182255, -0.9988949, 0.04700081, 0.55052036, 0.039038353, 0.8339082, 0.5181164, 1.0354584, -0.2118079)
-
-[node name="Hand_R" parent="Armature/Skeleton3D" index="2"]
-transform = Transform3D(-0.9513686, 0.15119961, 0.26839596, -0.07089445, -0.9553372, 0.28688902, 0.2997861, 0.2539094, 0.9195969, -0.5207879, 0.45083928, 0.30705702)
-
-[node name="Arm_R" parent="Armature/Skeleton3D" index="3"]
-transform = Transform3D(-0.9563472, 0.013389576, 0.29192534, 0.00036175177, -0.99889493, 0.047000796, 0.29223204, 0.04505471, 0.95528555, -0.52862436, 1.0354581, 0.28068805)
-
-[node name="Torso_002" parent="Armature/Skeleton3D" index="4"]
-transform = Transform3D(0.89713264, -0.008617787, 0.44167712, 0.009637902, 0.9999533, -6.5864224e-05, -0.44165605, 0.0043159095, 0.89717394, -0.009752511, 1.1459424, 0.024879027)
-
-[node name="Leg2_L" parent="Armature/Skeleton3D" index="5"]
-transform = Transform3D(-0.044738896, 0.0017493069, 0.99899656, 0.06364037, -0.9979619, 0.0045971423, 0.996964, 0.06378259, 0.044532508, 0.26931107, -0.83064836, -0.048218004)
-
-[node name="Leg_L" parent="Armature/Skeleton3D" index="6"]
-transform = Transform3D(-0.032525614, 0.16437876, 0.98586035, -0.13967994, -0.97745, 0.1583677, 0.98965704, -0.13255319, 0.05474858, 0.14730111, -0.10513733, 0.050169416)
-
-[node name="Leg2_R" parent="Armature/Skeleton3D" index="7"]
-transform = Transform3D(0.09841874, -0.010860324, -0.9950852, -0.06364026, -0.99796206, 0.004597485, -0.9931031, 0.06287576, -0.09890506, -0.22559077, -0.83064824, 0.025748827)
-
-[node name="Leg_R" parent="Armature/Skeleton3D" index="8"]
-transform = Transform3D(0.10946038, -0.14371356, -0.9835465, 0.13968006, -0.97744995, 0.15836805, -0.98412335, -0.15471466, -0.08691412, -0.11891956, -0.10513734, 0.14058554)
-
-[node name="Torso_003" parent="Armature/Skeleton3D" index="9"]
-transform = Transform3D(0.94687986, 0.024017397, -0.32068747, 1.3969839e-08, -0.99720705, -0.0746834, -0.3215875, 0.07071662, -0.9442298, -0.00975251, 1.0004869, 0.02487902)
+transform = Transform3D(-0.917249, 0.050578192, 0.39508948, 0.07089416, -0.95533705, 0.28688908, 0.3919538, 0.29115832, 0.8726964, 0.5660869, 0.45083964, -0.09482555)
 
 [node name="HandL" parent="Armature/Skeleton3D/Hand_L" index="0"]
 material_override = ExtResource("4_hands")
 
+[node name="Arm_L" parent="Armature/Skeleton3D" index="1"]
+transform = Transform3D(-0.91610885, 0.019175308, 0.40047026, -0.0003619995, -0.99889475, 0.047000982, 0.40092885, 0.042913094, 0.9151034, 0.5548643, 1.0354586, -0.11994113)
+
 [node name="ArmL" parent="Armature/Skeleton3D/Arm_L" index="0"]
 material_override = ExtResource("3_limbs")
+
+[node name="Hand_R" parent="Armature/Skeleton3D" index="2"]
+transform = Transform3D(-0.99374294, 0.092530124, 0.06255667, -0.07089424, -0.95533735, 0.2868891, 0.086308576, 0.28065905, 0.95591927, -0.56557655, 0.45083946, 0.18839492)
 
 [node name="HandL_001" parent="Armature/Skeleton3D/Hand_R" index="0"]
 material_override = ExtResource("4_hands")
 
+[node name="Arm_R" parent="Armature/Skeleton3D" index="3"]
+transform = Transform3D(-0.99696463, 0.0032987557, 0.07778545, 0.00036196783, -0.99889505, 0.047000848, 0.077854514, 0.046886377, 0.99586165, -0.5675072, 1.0354583, 0.16095392)
+
 [node name="ArnR" parent="Armature/Skeleton3D/Arm_R" index="0"]
 material_override = ExtResource("3_limbs")
+
+[node name="Torso_002" parent="Armature/Skeleton3D" index="4"]
+transform = Transform3D(0.96834767, -0.009316826, 0.24943106, 0.009637865, 0.9999534, -6.580882e-05, -0.24941887, 0.0024676663, 0.9683925, -0.005504168, 1.1459424, 0.02377176)
 
 [node name="Head" parent="Armature/Skeleton3D/Torso_002" index="0"]
 material_override = ExtResource("5_head")
 
+[node name="Leg2_L" parent="Armature/Skeleton3D" index="5"]
+transform = Transform3D(-0.02006253, 0.0033263117, 0.99979293, 0.063640356, -0.99796194, 0.0045970976, 0.99776524, 0.06371986, 0.019807681, 0.26579058, -0.8306485, -0.029901326)
+
 [node name="FootL" parent="Armature/Skeleton3D/Leg2_L" index="0"]
 material_override = ExtResource("2_body")
+
+[node name="Leg_L" parent="Armature/Skeleton3D" index="6"]
+transform = Transform3D(-0.008033797, 0.16104916, 0.98691356, -0.13967997, -0.97745013, 0.15836766, 0.9901584, -0.13657854, 0.030345544, 0.14625204, -0.10513741, 0.07147391)
 
 [node name="LegL" parent="Armature/Skeleton3D/Leg_L" index="0"]
 material_override = ExtResource("3_limbs")
 
+[node name="Leg2_R" parent="Armature/Skeleton3D" index="7"]
+transform = Transform3D(0.059495553, -0.008392379, -0.9981931, -0.063640356, -0.99796206, 0.0045972466, -0.9961921, 0.06325249, -0.059905786, -0.2413157, -0.8306485, 0.011927262)
+
 [node name="FootR" parent="Armature/Skeleton3D/Leg2_R" index="0"]
 material_override = ExtResource("2_body")
 
+[node name="Leg_R" parent="Armature/Skeleton3D" index="8"]
+transform = Transform3D(0.07088, -0.14965567, -0.98619425, 0.13967998, -0.97745013, 0.15836784, -0.98765117, -0.1489746, -0.04837539, -0.13023396, -0.10513741, 0.12250343)
+
 [node name="LegR" parent="Armature/Skeleton3D/Leg_R" index="0"]
 material_override = ExtResource("3_limbs")
+
+[node name="Torso_003" parent="Armature/Skeleton3D" index="9"]
+transform = Transform3D(0.9833911, 0.01355505, -0.1809913, -2.363231e-08, -0.9972071, -0.07468346, -0.18149927, 0.07344349, -0.9806388, -0.0055041695, 1.0004869, 0.023771765)
 
 [node name="Torso" parent="Armature/Skeleton3D/Torso_003" index="0"]
 material_override = ExtResource("2_body")

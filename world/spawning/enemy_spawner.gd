@@ -64,8 +64,11 @@ func _spawn_one(scenario: SpawnScenario, player: Node3D) -> void:
 		return
 
 	var spawn_point: Vector3? = NavPoints.around(
-			_navigation_region_rid, player.global_position,
-			min_spawn_distance, scenario.radius_around_player, PICK_ATTEMPTS,
+		_navigation_region_rid,
+		player.global_position,
+		min_spawn_distance,
+		scenario.radius_around_player,
+		PICK_ATTEMPTS,
 	)
 	if spawn_point != null:
 		spawn(scenario.random_enemy_scene(), spawn_point)

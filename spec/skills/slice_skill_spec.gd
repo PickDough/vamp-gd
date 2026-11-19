@@ -29,8 +29,8 @@ func spec() -> void:
 						var distance := lerpf(0.25, 0.75, float(i) / count) * slice_range
 						var offset := Vector3(cos(angle), 0.0, sin(angle)) * distance
 						var ground := NavigationServer3D.region_get_closest_point(
-								region,
-								player.global_position + offset,
+							region,
+							player.global_position + offset,
 						)
 						in_range.append(spawn_enemy(ground))
 					in_range.sort_custom(
@@ -143,7 +143,7 @@ func spec() -> void:
 
 					var slices: Array[Node3D] = []
 					var swung: Array[Node3D] = []
-					var cut_on_frame: Dictionary[Enemy, int] = {}
+					var cut_on_frame: Dictionary[Enemy, int] = { }
 					var both_cut := func() -> bool:
 						for slice: Node3D in skill.find_children("*", "SliceAction", false, false):
 							if slice not in slices:
@@ -193,8 +193,8 @@ func spec() -> void:
 					skill.stats.critical_chance = 0.0
 					var region: RID = run.map.navigation_region.get_rid()
 					var ground := NavigationServer3D.region_get_closest_point(
-							region,
-							player.global_position + Vector3.RIGHT * skill.stats.target_range * 0.5,
+						region,
+						player.global_position + Vector3.RIGHT * skill.stats.target_range * 0.5,
 					)
 					var enemy := spawn_enemy(ground)
 					var start := enemy.global_position

@@ -20,7 +20,7 @@ var positions := PackedVector3Array()
 
 var _cell_size: float
 var _entries := PackedInt64Array()
-var _cells: Dictionary[int, Vector2i] = {}
+var _cells: Dictionary[int, Vector2i] = { }
 
 
 func _init(cell_size: float) -> void:

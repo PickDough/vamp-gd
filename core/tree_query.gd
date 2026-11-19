@@ -5,7 +5,11 @@ class_name TreeQuery
 ## children use typed @onready variables instead.
 
 
-static func find_under(node: Node?, type: Variant, name: String? = null) -> Node?:
+static func find_under(
+	node: Node?,
+	type: Variant,
+	name: String? = null,
+) -> Node?:
 	if node == null:
 		return null
 	if is_instance_of(node, type) and (name == null or node.name == name):

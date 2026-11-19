@@ -218,8 +218,14 @@ func _new_step_context(delta: float) -> StepContext:
 	var has_target := target != null and is_instance_valid(target)
 	var target_position := target.global_position if has_target else Vector3.ZERO
 	return StepContext.new(
-			delta, Engine.get_physics_frames(), path_refresh_interval, _navigation_map, _gravity, target_position,
-			has_target, _grid,
+		delta,
+		Engine.get_physics_frames(),
+		path_refresh_interval,
+		_navigation_map,
+		_gravity,
+		target_position,
+		has_target,
+		_grid,
 	)
 
 
@@ -250,13 +256,7 @@ func _step_bucket(bucket: int) -> void:
 		_write_instance(previous_instances, slot, state.previous_position, state.previous_yaw, state)
 
 
-func _write_instance(  # lint-ignore: function-length
-		buffer: PackedFloat32Array,
-		slot: int,
-		feet: Vector3,
-		yaw: float,
-		state: EnemyState,
-) -> void:
+func _write_instance(buffer: PackedFloat32Array, slot: int, feet: Vector3, yaw: float, state: EnemyState) -> void:  # lint-ignore: function-length
 	var offset := slot * CrowdRenderer.FLOATS_PER_INSTANCE
 	var cosine := cos(yaw)
 	var sine := sin(yaw)

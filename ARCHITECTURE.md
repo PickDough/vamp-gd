@@ -99,10 +99,14 @@ SliceAction ──HitInfo──▶ Damageable.take_hit(hit) ──▶ Health.app
 - The target's `Health` component applies it and emits `damaged` and `died`. It never frees its owner.
 - The owner decides what death means (`Enemy` emits `died` and frees itself); `Run` will hear about it through that
   signal once there is XP to award.
-- Enemies hurt the player by contact: each physics frame `PlayerBody` asks its `TargetFinder` for the nearest enemy
-  within `contact_range` and takes a hit worth the current minute of the run, read from the `Score` that `Run`
-  owns and hands to the player (`player.setup(hive, score)`). A hit starts the player's
-  `InvulnerabilityTimer` (the player blinks and ignores hits until it stops).
+- Enemies hurt the player by contact: each physics frame the player's `ContactDamage` node asks the `TargetFinder`
+  for the nearest enemy within `contact_range` and emits `contacted` with a hit worth the current minute of the
+  run, read from the `Score` that `Run` owns (`player.setup(hive, score)` passes both down).
+- The player's components (`Invulnerability`, `PlayerModel`, `ContactDamage`) reach up to the `PlayerBody` only to
+  subscribe to its signals (`damaged`, `died`) and never to each other. `PlayerBody` doesn't wire them together:
+  it hands `setup()` dependencies to the ones that need them (`ContactDamage`, the skills) and turns `contacted`
+  into a hit, ignored while `Invulnerability` is active. Falling too far below the last floor is the body's own
+  check (`fall_death_distance`).
 - `OnHitEffect` (`actors/shared/on_hit_effect.gd`) is the shared reaction to damage for anything that uses the
   `HitReactive` trait: it knocks its owner along the hit through `apply_impulse` and flashes it through
   `show_tint`. Enemies and the player both carry one, tuned per scene. Death stays with the owner (`Enemy` leaves a
@@ -168,7 +172,7 @@ Each feature folder keeps its scene and main script at the top and splits the re
 | `world/map/floor/` | `checker.gdshader` and `checker_floor.tres`: the checkered letter |
 | `world/map/void/` | `fog_sea.gdshader` (fog layers under the map), `FloatingToys` + `toy.gdshader` (shapes in the void) |
 | `world/spawning/` | `EnemySpawner`, `SpawnScenario`; `setup(player, navigation_region)` |
-| `actors/player/` | `PlayerBody` (with `Health`, `InvulnerabilityTimer` and its `Skills`), `PlayerIntent` |
+| `actors/player/` | `PlayerBody` (movement and knockback), `PlayerIntent`, and its components: `PlayerModel` (on the model scene: hit flash, blink, outline bounds), `Invulnerability`, `ContactDamage` |
 | `actors/player/materials/` | the player's toon materials (`body`, `head`, `limbs`, `hands`) and their shared light-blue `outline` pass |
 | `actors/enemies/` | `Enemy`, `EnemyModel`, `enemy_a.tscn` |
 | `actors/enemies/hive/` | `Hive`, `EnemyState`, `StepContext`: the threaded crowd simulation |

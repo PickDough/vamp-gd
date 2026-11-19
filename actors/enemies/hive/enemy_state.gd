@@ -90,10 +90,7 @@ func _can_coast(context: StepContext, index: int) -> bool:
 	if (context.tick + index) % FAR_STEP_TICKS == 0 or not _is_grounded or _physics.has_impulse:
 		return false
 
-	return (
-		context.has_target
-		and _flat_offset_to(context.target_position).length_squared() > FAR_DISTANCE ** 2
-	)
+	return (context.has_target and _flat_offset_to(context.target_position).length_squared() > FAR_DISTANCE ** 2)
 
 
 func _refresh_path(context: StepContext) -> void:
@@ -102,12 +99,7 @@ func _refresh_path(context: StepContext) -> void:
 	_time_until_refresh = context.path_refresh_interval * slowdown
 	_path_index = 1
 	if _chases and context.has_target:
-		_path = NavigationServer3D.map_get_path(
-			context.navigation_map,
-			position,
-			context.target_position,
-			true,
-		)
+		_path = NavigationServer3D.map_get_path(context.navigation_map, position, context.target_position, true)
 	else:
 		_path.clear()
 
@@ -128,10 +120,7 @@ func _heading_to_waypoint() -> Vector3:
 		return Vector3.ZERO
 
 	var last := _path.size() - 1
-	while (
-		_path_index < last
-		and _flat_offset_to(_path[_path_index]).length_squared() < WAYPOINT_REACH ** 2
-	):
+	while (_path_index < last and _flat_offset_to(_path[_path_index]).length_squared() < WAYPOINT_REACH ** 2):
 		_path_index += 1
 
 	_path_index = mini(_path_index, last)

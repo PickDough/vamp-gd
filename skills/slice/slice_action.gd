@@ -16,7 +16,7 @@ var _travel_time: float = 0.0
 var _origin: Node3D
 var _target_finder: TargetFinder
 var _is_swinging: bool = false
-var _hit_targets: Dictionary[Node3D, bool] = {}
+var _hit_targets: Dictionary[Node3D, bool] = { }
 var _hit: HitInfo
 
 @onready var _animation_player: AnimationPlayer = $AnimationPlayer

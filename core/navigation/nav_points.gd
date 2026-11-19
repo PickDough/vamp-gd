@@ -28,7 +28,13 @@ static func is_inset(region: RID, point: Vector3, inset: float) -> bool:
 	return true
 
 
-static func around(region: RID, center: Vector3, min_distance: float, max_distance: float, attempts: int) -> Vector3?:
+static func around(
+	region: RID,
+	center: Vector3,
+	min_distance: float,
+	max_distance: float,
+	attempts: int,
+) -> Vector3?:
 	for i in attempts:
 		var angle := AutoloadGame.rng.randf_range(0.0, TAU)
 		var distance := AutoloadGame.rng.randf_range(min_distance, max_distance)

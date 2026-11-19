@@ -1,5 +1,10 @@
 #!/bin/sh
-# Lints staged GDScript with tools/lint/lint.py. Enable with: git config core.hooksPath .githooks
+# Checks staged GDScript: formatting with tools/lint/gdformat.py --check, then tools/lint/lint.py.
+# Enable with: git config core.hooksPath .githooks
 if git diff --cached --name-only --diff-filter=ACMR -- '*.gd' | grep -q .; then
+	git diff --cached --name-only -z --diff-filter=ACMR -- '*.gd' | xargs -0 python3 tools/lint/gdformat.py --check || {
+		echo "Format these files (save them in the editor, or run python3 tools/lint/gdformat.py FILE...)." >&2
+		exit 1
+	}
 	git diff --cached --name-only -z --diff-filter=ACMR -- '*.gd' | xargs -0 python3 tools/lint/lint.py
 fi

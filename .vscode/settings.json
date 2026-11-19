@@ -8,5 +8,11 @@
 	"godotTools.editorPath.godot3": "/Applications/Redot_mono.app",
 	"editor.detectIndentation": false,
 	"editor.insertSpaces": false,
-	"vim.autoindent": false
+	"vim.autoindent": false,
+	"[gdscript]": {
+		"editor.defaultFormatter": "local.vscode-gdscript-tools",
+		"editor.formatOnSave": true
+	},
+	"godotFormatter.enableLinter": false,
+	"files.autoSave": "onFocusChange"
 }

@@ -26,13 +26,18 @@ func on_spec_file_start(file_path: String) -> void:
 
 func on_example_complete(example: SpecExample) -> void:
 	var status: String = SpecExample.Status.keys()[example.status]
-	emit({
-		"event": "result",
-		"id": example_id(_current_file, example),
-		"status": status.to_lower(),
-		"duration_ms": example.duration_ms,
-		"failures": example.failures.map(func(failure: SpecFailure) -> String: return failure.message),
-	})
+	emit(
+		{
+			"event": "result",
+			"id": example_id(_current_file, example),
+			"status": status.to_lower(),
+			"duration_ms": example.duration_ms,
+			"failures": example.failures.map(
+				func(failure: SpecFailure) -> String:
+					return failure.message,
+			),
+		}
+	)
 
 
 func on_suite_end(
@@ -44,12 +49,14 @@ func on_suite_end(
 	duration_ms: float,
 	_all_failures: Array,
 ) -> void:
-	emit({
-		"event": "done",
-		"total": total,
-		"passed": passed,
-		"failed": failed,
-		"pending": pending,
-		"errors": errors,
-		"duration_ms": duration_ms,
-	})
+	emit(
+		{
+			"event": "done",
+			"total": total,
+			"passed": passed,
+			"failed": failed,
+			"pending": pending,
+			"errors": errors,
+			"duration_ms": duration_ms,
+		}
+	)

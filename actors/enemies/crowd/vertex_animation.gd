@@ -14,7 +14,7 @@ const FRAMES_PER_SECOND := 30.0
 const MAX_TEXTURE_WIDTH := 16384
 const BOUNDS_MARGIN := 0.1
 
-static var _cache: Dictionary[String, VertexAnimation] = {}
+static var _cache: Dictionary[String, VertexAnimation] = { }
 
 var mesh: ArrayMesh
 var positions: ImageTexture
@@ -23,10 +23,10 @@ var frame_count: int
 
 
 static func of(
-		model_scene: PackedScene,
-		animation: StringName,
-		model_transform: Transform3D,
-		host: Node,
+	model_scene: PackedScene,
+	animation: StringName,
+	model_transform: Transform3D,
+	host: Node,
 ) -> VertexAnimation:
 	var key := "%s|%s|%s" % [model_scene.resource_path, animation, model_transform]
 	if not _cache.has(key):
@@ -47,11 +47,11 @@ func _init(model_scene: PackedScene, animation: StringName, model_transform: Tra
 
 
 func _bake(
-		mesh_instance: MeshInstance3D,
-		player: AnimationPlayer,
-		animation: StringName,
-		arrays: Array,
-		to_root: Transform3D,
+	mesh_instance: MeshInstance3D,
+	player: AnimationPlayer,
+	animation: StringName,
+	arrays: Array,
+	to_root: Transform3D,
 ) -> void:
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var vertex_count := vertices.size()
@@ -82,11 +82,11 @@ func _skin_transforms(skeleton: Skeleton3D, skin: Skin, to_root: Transform3D) ->
 
 
 func _bake_frame(
-		frame: int,
-		arrays: Array,
-		skin_transforms: Array[Transform3D],
-		position_image: Image,
-		normal_image: Image,
+	frame: int,
+	arrays: Array,
+	skin_transforms: Array[Transform3D],
+	position_image: Image,
+	normal_image: Image,
 ) -> void:
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var vertex_normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]

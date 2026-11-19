@@ -68,13 +68,15 @@ func _list_group(file: String, group: SpecGroup) -> void:
 			_list_group(file, child as SpecGroup)
 		elif child is SpecExample:
 			var example := child as SpecExample
-			SpecJsonFormatter.emit({
-				"event": "test",
-				"id": SpecJsonFormatter.example_id(file, example),
-				"file": file,
-				"groups": _group_names(example.group as SpecGroup),
-				"name": example.description,
-			})
+			SpecJsonFormatter.emit(
+				{
+					"event": "test",
+					"id": SpecJsonFormatter.example_id(file, example),
+					"file": file,
+					"groups": _group_names(example.group as SpecGroup),
+					"name": example.description,
+				}
+			)
 
 
 func _group_names(group: SpecGroup) -> Array[String]:

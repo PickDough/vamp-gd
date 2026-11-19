@@ -1,0 +1,51 @@
+{
+  "name": "vscode-gdscript-tools",
+  "displayName": "Vamp GDScript Tools",
+  "description": "Formats GDScript with tools/lint/gdformat.py (gdscript-formatter plus the project's declaration order) and shows tools/lint/lint.py findings.",
+  "publisher": "local",
+  "version": "0.0.2",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Formatters",
+    "Linters"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onLanguage:gdscript",
+    "workspaceContains:project.godot"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "vampGdscript.lintProject",
+        "title": "GDScript: Lint Whole Project (with engine pass)"
+      },
+      {
+        "command": "vampGdscript.formatProject",
+        "title": "GDScript: Format Whole Project"
+      }
+    ],
+    "configuration": {
+      "title": "Vamp GDScript Tools",
+      "properties": {
+        "vampGdscript.python": {
+          "type": "string",
+          "default": "python3",
+          "description": "Python used to run tools/lint/gdformat.py and tools/lint/lint.py."
+        },
+        "vampGdscript.formatterPath": {
+          "type": "string",
+          "default": "",
+          "description": "gdscript-formatter binary. Empty: found on PATH or in the godot-format extension."
+        },
+        "vampGdscript.lintOnSave": {
+          "type": "boolean",
+          "default": true,
+          "description": "Run lint.py's style pass on a GDScript file when it is opened or saved."
+        }
+      }
+    }
+  }
+}

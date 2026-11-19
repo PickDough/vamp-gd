@@ -12,7 +12,8 @@ Usage:
   python3 tools/lint/lint.py --no-engine      skip the engine pass (faster)
 
 Findings print as `path:line:column: rule: message`; the exit code is 1 when there are any.
-Silence a line with a trailing `# lint-ignore: rule` (comma-separate several rules).
+Silence a line with a trailing `# lint-ignore: rule` (comma-separate several rules); the directive doesn't count
+toward the line length.
 """
 
 import argparse
@@ -112,6 +113,54 @@ ORDER = [
     "private method",
     "inner class",
 ]
+
+
+def classify(stripped):
+    """The kind of a top-level declaration line (one of ORDER) and its name, or (None, None)."""
+    if re.match(r"@(tool|icon|static_unload)\b", stripped) and not re.search(r"\bvar\b|\bfunc\b", stripped):
+        return "header annotation", None
+    match = re.match(r"(class_name|struct_name|trait_name)\s+(\w+)", stripped)
+    if match:
+        return "class name", match.group(2)
+    if stripped.startswith("extends"):
+        return "extends", None
+    if stripped.startswith("uses"):
+        return "uses", None
+    match = re.match(r"signal\s+(\w+)", stripped)
+    if match:
+        return "signal", match.group(1)
+    match = re.match(r"enum\s+(\w+)", stripped)
+    if match:
+        return "enum", match.group(1)
+    match = re.match(r"const\s+(\w+)", stripped)
+    if match:
+        return "constant", match.group(1)
+    match = re.match(r"((?:@\w+(?:\([^)]*\))?\s+)*)(static\s+)?var\s+(\w+)", stripped)
+    if match:
+        annotations, is_static, name = match.groups()
+        if is_static:
+            return "static variable", name
+        if "@onready" in annotations:
+            return "onready variable", name
+        if "@export" in annotations:
+            return "exported variable", name
+        return ("private variable" if name.startswith("_") else "public variable"), name
+    match = re.match(r"(static\s+)?func\s+(\w+)", stripped)
+    if match:
+        is_static, name = match.groups()
+        if name == "_static_init":
+            return "static init", name
+        if is_static:
+            return ("private method" if name.startswith("_") else "static function"), name
+        if name in ENGINE_CALLBACKS:
+            return "engine callback", name
+        if name in OTHER_VIRTUALS:
+            return "other engine callback", name
+        return ("private method" if name.startswith("_") else "public method"), name
+    match = re.match(r"class\s+(\w+)", stripped)
+    if match:
+        return "inner class", match.group(1)
+    return None, None
 
 
 class Finding:
@@ -287,8 +336,9 @@ class StyleChecker:
 
     # Formatting.
     def check_formatting(self, index, raw, code, comment):
-        if visual_length(raw) > MAX_LINE_LENGTH:
-            self.report(index, MAX_LINE_LENGTH, "line-length", f"line is {visual_length(raw)} characters (max {MAX_LINE_LENGTH})")
+        measured = raw[:raw.index(comment)].rstrip() if comment and "lint-ignore" in comment else raw
+        if visual_length(measured) > MAX_LINE_LENGTH:
+            self.report(index, MAX_LINE_LENGTH, "line-length", f"line is {visual_length(measured)} characters (max {MAX_LINE_LENGTH})")
         if raw != raw.rstrip():
             self.report(index, len(raw.rstrip()), "trailing-whitespace", "trailing whitespace")
         indent = raw[: len(raw) - len(raw.lstrip())]
@@ -404,50 +454,7 @@ class StyleChecker:
         return result
 
     def classify(self, stripped):
-        if re.match(r"@(tool|icon|static_unload)\b", stripped) and not re.search(r"\bvar\b|\bfunc\b", stripped):
-            return "header annotation", None
-        match = re.match(r"(class_name|struct_name|trait_name)\s+(\w+)", stripped)
-        if match:
-            return "class name", match.group(2)
-        if stripped.startswith("extends"):
-            return "extends", None
-        if stripped.startswith("uses"):
-            return "uses", None
-        match = re.match(r"signal\s+(\w+)", stripped)
-        if match:
-            return "signal", match.group(1)
-        match = re.match(r"enum\s+(\w+)", stripped)
-        if match:
-            return "enum", match.group(1)
-        match = re.match(r"const\s+(\w+)", stripped)
-        if match:
-            return "constant", match.group(1)
-        match = re.match(r"((?:@\w+(?:\([^)]*\))?\s+)*)(static\s+)?var\s+(\w+)", stripped)
-        if match:
-            annotations, is_static, name = match.groups()
-            if is_static:
-                return "static variable", name
-            if "@onready" in annotations:
-                return "onready variable", name
-            if "@export" in annotations:
-                return "exported variable", name
-            return ("private variable" if name.startswith("_") else "public variable"), name
-        match = re.match(r"(static\s+)?func\s+(\w+)", stripped)
-        if match:
-            is_static, name = match.groups()
-            if name == "_static_init":
-                return "static init", name
-            if is_static:
-                return ("private method" if name.startswith("_") else "static function"), name
-            if name in ENGINE_CALLBACKS:
-                return "engine callback", name
-            if name in OTHER_VIRTUALS:
-                return "other engine callback", name
-            return ("private method" if name.startswith("_") else "public method"), name
-        match = re.match(r"class\s+(\w+)", stripped)
-        if match:
-            return "inner class", match.group(1)
-        return None, None
+        return classify(stripped)
 
     def check_order_and_spacing(self):
         declarations = self.declarations()

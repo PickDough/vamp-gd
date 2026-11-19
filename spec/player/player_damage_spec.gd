@@ -23,11 +23,11 @@ func spec() -> void:
 					TreeQuery.find_under(player, SliceSkill).free()
 					clear_enemies(run)
 					var health := TreeQuery.find_under(player, Health) as Health
-					var timer := TreeQuery.find_under(player, Timer, "InvulnerabilityTimer") as Timer
+					var timer := TreeQuery.find_under(player, Invulnerability) as Invulnerability
 					var region := run.map.navigation_region.get_rid()
 					var start := NavigationServer3D.region_get_closest_point(
-							region,
-							player.global_position + Vector3.RIGHT * 4.0,
+						region,
+						player.global_position + Vector3.RIGHT * 4.0,
 					)
 					var enemy := spawn_enemy(start, true)
 					var damage := float(run.score.current_minute)
@@ -38,7 +38,8 @@ func spec() -> void:
 						flash_opacities.append((overlay as StandardMaterial3D).albedo_color.a)
 					tree.process_frame.connect(record_flash)
 
-					var hurt := func() -> bool: return health.current < health.max_health
+					var hurt := func() -> bool:
+						return health.current < health.max_health
 					if not await wait_until(hurt, "the enemy reaches and hurts the player", CONTACT_TIMEOUT):
 						return
 					expect(health.current).to(eq(health.max_health - damage))
@@ -53,9 +54,11 @@ func spec() -> void:
 					expect(flash_opacities.max()).to(be_greater_than(0.0))
 					expect((overlay as StandardMaterial3D).albedo_color.a).to(be_close_to(0.0, 0.01))
 
-					var hurt_again := func() -> bool: return health.current < health.max_health - damage
+					var hurt_again := func() -> bool:
+						return health.current < health.max_health - damage
 					var window := timer.wait_time
-					var almost_over := func() -> bool: return timer.time_left < KNOCKBACK_SECONDS
+					var almost_over := func() -> bool:
+						return timer.time_left < KNOCKBACK_SECONDS
 					if not await wait_until(almost_over, "the invulnerability is about to end", window):
 						return
 					expect(health.current).to(eq(health.max_health - damage))
@@ -72,7 +75,8 @@ func spec() -> void:
 				func() -> void:
 					await start_scene(MAIN_SCENE)
 					await click(find(Button, "Play") as Button)
-					var run_started := func() -> bool: return find(Run) != null
+					var run_started := func() -> bool:
+						return find(Run) != null
 					if not await wait_until(run_started, "a run replaces the main menu", 2.0):
 						return
 					var run := find(Run) as Run
@@ -81,7 +85,10 @@ func spec() -> void:
 						return
 					clear_enemies(run)
 					var finished: Array[bool] = [false]
-					run.finished.connect(func() -> void: finished[0] = true)
+					run.finished.connect(
+						func() -> void:
+							finished[0] = true,
+					)
 					var health := TreeQuery.find_under(player, Health) as Health
 
 					player.take_hit(HitInfo.new(health.max_health))
@@ -89,7 +96,8 @@ func spec() -> void:
 					expect(finished[0]).to(be_true())
 					expect(player.is_physics_processing()).to(be_false())
 
-					var menu_back := func() -> bool: return find(MainMenu) != null and find(Run) == null
+					var menu_back := func() -> bool:
+						return find(MainMenu) != null and find(Run) == null
 					await wait_until(menu_back, "the main menu replaces the finished run", 2.0),
 			)
 
@@ -102,15 +110,19 @@ func spec() -> void:
 						return
 					clear_enemies(run)
 					var finished: Array[bool] = [false]
-					run.finished.connect(func() -> void: finished[0] = true)
+					run.finished.connect(
+						func() -> void:
+							finished[0] = true,
+					)
 					var health := TreeQuery.find_under(player, Health) as Health
 					var start_height := player.global_position.y
 
 					player.global_position += OFF_MAP_OFFSET
-					var run_finished := func() -> bool: return finished[0]
+					var run_finished := func() -> bool:
+						return finished[0]
 					if not await wait_until(run_finished, "the falling player dies", FALL_TIMEOUT):
 						return
 					expect(health.current).to(be_lte(0.0))
 					expect(start_height - player.global_position.y).to(be_greater_than(player.fall_death_distance)),
-			)
+			),
 	)

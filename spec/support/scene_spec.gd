@@ -175,7 +175,8 @@ func _editor_guard(block: Callable) -> Callable:
 	if not Engine.is_editor_hint():
 		return block
 
-	return func() -> void: _record_failure(EDITOR_RUN_MESSAGE)
+	return func() -> void:
+		_record_failure(EDITOR_RUN_MESSAGE)
 
 
 func _reset_world() -> void:

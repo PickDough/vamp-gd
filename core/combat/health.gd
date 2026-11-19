@@ -9,6 +9,7 @@ signal died(hit: HitInfo)
 @export var max_health: float = 10.0
 
 var current: float = 0.0
+
 var _is_dead: bool:
 	get:
 		return current <= 0.0
