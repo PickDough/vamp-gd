@@ -7,11 +7,11 @@ extends Node
 ## sphere touches the box of `size` centred on `box`.
 
 
-func find_nearest(_origin: Vector3, _radius: float, _count: int) -> Array[Node3D]:
+func find_nearest(_origin: Vector3, _radius: float, _count: int) -> Array[Enemy]:
 	push_error("%s doesn't implement TargetFinder.find_nearest" % name)
 	return []
 
 
-func find_in_box(_box: Transform3D, _size: Vector3) -> Array[Node3D]:
+func find_in_box(_box: Transform3D, _size: Vector3) -> Array[Enemy]:
 	push_error("%s doesn't implement TargetFinder.find_in_box" % name)
 	return []

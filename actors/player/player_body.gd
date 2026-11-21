@@ -14,6 +14,11 @@ uses Damageable, HitReactive
 
 signal damaged(hit: HitInfo)
 signal died
+signal health_changed(health: float, max_health: float)
+@warning_ignore("unused_signal")
+signal experience_gained(experience: int)
+@warning_ignore("unused_signal")
+signal gold_gained(gold: int)
 
 const DIRECTION_EPSILON := 0.001
 const ANGLE_EPSILON := 1e-5
@@ -50,6 +55,7 @@ func _ready() -> void:
 	_health.damaged.connect(damaged.emit)
 	_health.died.connect(_on_health_died)
 	_contact_damage.contacted.connect(take_hit)
+	health_changed.emit(_health.current, _health.max_health)
 
 
 func _physics_process(delta: float) -> void:

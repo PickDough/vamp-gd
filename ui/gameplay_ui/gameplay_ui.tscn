@@ -1,0 +1,75 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://ui/gameplay_ui/gameplay_ui.gd" id="1_ui"]
+[ext_resource type="Theme" uid="uid://rei6snss6xx7" path="res://ui/theme.tres" id="2_theme"]
+
+[node name="GameplayUi" type="Node"]
+process_mode = 3
+script = ExtResource("1_ui")
+
+[node name="PopupLayer" type="CanvasLayer" parent="."]
+process_mode = 1
+layer = 10
+
+[node name="Popups" type="Control" parent="PopupLayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("2_theme")
+
+[node name="OverlayLayer" type="CanvasLayer" parent="."]
+layer = 11
+
+[node name="Overlay" type="Control" parent="OverlayLayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("2_theme")
+
+[node name="PauseButton" type="Button" parent="OverlayLayer/Overlay"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -84.0
+offset_top = 96.0
+offset_right = -20.0
+offset_bottom = 160.0
+grow_horizontal = 0
+focus_mode = 0
+theme_override_constants/outline_size = 0
+text = "II"
+
+[node name="Notifications" type="VBoxContainer" parent="OverlayLayer/Overlay"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 20.0
+offset_top = 180.0
+offset_right = -20.0
+offset_bottom = 180.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="PauseLayer" type="CanvasLayer" parent="."]
+layer = 20
+
+[node name="Pause" type="Control" parent="PauseLayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("2_theme")

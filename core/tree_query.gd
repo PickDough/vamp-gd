@@ -21,3 +21,14 @@ static func find_under(
 			return found
 
 	return null
+
+
+static func must_find_under(
+	node: Node?,
+	type: Variant,
+	name: String? = null,
+) -> Node:
+	var found: Node? = find_under(node, type, name)
+	if found == null:
+		push_error("Node of type %s with name %s not found under %s" % [type, name, node.name])
+	return found

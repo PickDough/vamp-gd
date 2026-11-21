@@ -1,0 +1,45 @@
+[gd_scene load_steps=7 format=3 uid="uid://bjhdgwix5ibn2"]
+
+[ext_resource type="Shader" uid="uid://bofvvhwx34jwn" path="res://activities/shrine/shrine.gdshader" id="1_a8p28"]
+[ext_resource type="Script" uid="uid://dr1wgijt65g3u" path="res://activities/shrine/shrine.gd" id="1_xif3b"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_4b7bq"]
+resource_local_to_scene = true
+radius = 4.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_5mttp"]
+size = Vector3(0.5, 2.5, 0.5)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_xif3b"]
+render_priority = 0
+shader = ExtResource("1_a8p28")
+shader_parameter/progress = -163.55833333332222
+shader_parameter/outer_radius = 0.5
+shader_parameter/thickness = 0.06
+shader_parameter/fill_color = Color(0.9867299, 0.55577785, 0.30401477, 1)
+shader_parameter/track_color = Color(1, 1, 1, 0.039215688)
+shader_parameter/billboard = false
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_5mttp"]
+material = SubResource("ShaderMaterial_xif3b")
+size = Vector2(8, 8)
+
+[node name="Shrine" type="Node3D"]
+script = ExtResource("1_xif3b")
+radius = 4.0
+time_to_activate = 4.0
+
+[node name="Area3D" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D"]
+shape = SubResource("SphereShape3D_4b7bq")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+mesh = SubResource("BoxMesh_5mttp")
+
+[node name="Sprite3D" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.99999994, 0, 0, 0, 0.99999994, 0, 0.05, 0)
+mesh = SubResource("PlaneMesh_5mttp")

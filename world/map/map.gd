@@ -9,7 +9,7 @@ extends Node3D
 signal ready_for_player(spawn_point: Vector3)
 
 const SCENE_PATH := "res://world/map/map.tscn"
-const FONT_SIZE := 64
+const FONT_SIZE := 32
 const PIXEL_SIZE := 4.0
 const DEPTH := 12.0
 const SPAWN_EDGE_INSET := 2.0

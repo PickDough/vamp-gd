@@ -1,0 +1,44 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/settings_menu/settings_menu.gd" id="1_settings"]
+
+[node name="SettingsMenu" type="VBoxContainer"]
+custom_minimum_size = Vector2(400, 0)
+theme_override_constants/separation = 18
+script = ExtResource("1_settings")
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = &"Title"
+text = "Settings"
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="."]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+
+[node name="Volume" type="VBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Volume"]
+layout_mode = 2
+text = "Volume"
+
+[node name="Slider" type="HSlider" parent="Volume"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="Fullscreen" type="CheckButton" parent="."]
+layout_mode = 2
+text = "Fullscreen"
+
+[node name="Spacer2" type="Control" parent="."]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+
+[node name="Back" type="Button" parent="."]
+layout_mode = 2
+text = "Back"

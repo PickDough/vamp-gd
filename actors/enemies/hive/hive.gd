@@ -114,7 +114,7 @@ func tint(slot: int, color: Color) -> void:
 	_states[slot].tint = color
 
 
-func find_nearest(origin: Vector3, radius: float, max_count: int) -> Array[Node3D]:
+func find_nearest(origin: Vector3, radius: float, max_count: int) -> Array[Enemy]:
 	_refresh_grid()
 	_grid.candidates(origin, radius, _candidates)
 	var in_range := PackedVector2Array()
@@ -124,19 +124,19 @@ func find_nearest(origin: Vector3, radius: float, max_count: int) -> Array[Node3
 			in_range.append(Vector2(distance_squared, slot))
 
 	in_range.sort()
-	var found: Array[Node3D] = []
+	var found: Array[Enemy] = []
 	for rank in mini(max_count, in_range.size()):
 		found.append(_enemies[int(in_range[rank].y)])
 
 	return found
 
 
-func find_in_box(box: Transform3D, size: Vector3) -> Array[Node3D]:
+func find_in_box(box: Transform3D, size: Vector3) -> Array[Enemy]:
 	_refresh_grid()
 	var local := box.orthonormalized().affine_inverse()
 	var half_size := size / 2.0
 	_grid.candidates(box.origin, (half_size + Vector3.ONE * _max_hit_radius).length(), _candidates)
-	var found: Array[Node3D] = []
+	var found: Array[Enemy] = []
 	for slot in _candidates:
 		var state := _states[slot]
 		if _is_inside_box(local, half_size, state.position, state.hit_radius):

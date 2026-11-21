@@ -27,6 +27,7 @@ uses Damageable, HitReactive
 @export var ragdoll_shape_scale: float = 1.0
 @export var death_force: float = 10.0
 @export var death_timeout: float = 2.0
+@export var base_damage: float = 2.5
 
 var hive: Hive? = null
 var hive_slot: int = 0

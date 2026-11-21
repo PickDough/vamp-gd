@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://b1rtmxwie6nni"]
+[gd_scene load_steps=15 format=3 uid="uid://b1rtmxwie6nni"]
 
 [ext_resource type="Script" uid="uid://ch3l3m8fy4lkn" path="res://world/map/map.gd" id="1_urvl1"]
 [ext_resource type="VoxelGIData" uid="uid://ct5e38oua4haq" path="res://world/map/map.VoxelGI_data.res" id="2_ers5l"]
@@ -8,7 +8,8 @@
 [ext_resource type="PackedScene" uid="uid://cxx8q1e2fd1a" path="res://actors/enemies/enemy_a.tscn" id="6_sft5n"]
 [ext_resource type="Material" path="res://world/map/floor/checker_floor.tres" id="7_checker"]
 [ext_resource type="Material" path="res://world/map/void/fog_sea.tres" id="8_fog"]
-[ext_resource type="Script" path="res://world/map/void/floating_toys.gd" id="9_toys"]
+[ext_resource type="Script" uid="uid://baid58hub6boo" path="res://world/map/void/floating_toys.gd" id="9_toys"]
+[ext_resource type="PackedScene" uid="uid://bjhdgwix5ibn2" path="res://activities/shrine/shrine.tscn" id="10_ky4n4"]
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_abqju"]
 geometry_parsed_geometry_type = 1
@@ -16,11 +17,14 @@ cell_height = 0.03
 border_size = 1.0
 agent_max_climb = 0.24
 
-[sub_resource type="TextMesh" id="TextMesh_l1bpj"]
+[sub_resource type="TextMesh" id="TextMesh_ky4n4"]
 text = "A"
-font_size = 64
+font_size = 32
 pixel_size = 4.0
 depth = 12.0
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_fog"]
+size = Vector2(900, 900)
 
 [sub_resource type="Resource" id="Resource_2por4"]
 script = ExtResource("5_l1bpj")
@@ -29,9 +33,6 @@ amount_per_tick = 100.0
 max_enemies = 1000
 enemy_scenes = Array[PackedScene]([ExtResource("6_sft5n")])
 metadata/_custom_type_script = "uid://g56sk1sio1ge"
-
-[sub_resource type="PlaneMesh" id="PlaneMesh_fog"]
-size = Vector2(900, 900)
 
 [node name="Map" type="Node3D"]
 script = ExtResource("1_urvl1")
@@ -47,7 +48,7 @@ script = ExtResource("4_navsync")
 [node name="TextMesh" type="MeshInstance3D" parent="NavigationRegion3D"]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
 material_override = ExtResource("7_checker")
-mesh = SubResource("TextMesh_l1bpj")
+mesh = SubResource("TextMesh_ky4n4")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.81915206, 0.50643796, -0.26927787, 0, 0.4694716, 0.88294756, 0.57357645, -0.72326833, 0.38456863, 0, 40, 0)
@@ -57,7 +58,6 @@ light_angular_distance = 1.0
 shadow_enabled = true
 shadow_bias = 0.05
 shadow_normal_bias = 1.0
-shadow_blur = 1.0
 directional_shadow_mode = 1
 directional_shadow_split_1 = 0.25
 directional_shadow_max_distance = 45.0
@@ -81,3 +81,8 @@ script = ExtResource("9_toys")
 
 [node name="EnemySpawner" parent="." instance=ExtResource("3_c3pkw")]
 spawn_scenarios = Array[ExtResource("5_l1bpj")]([SubResource("Resource_2por4")])
+
+[node name="Shrine" parent="." instance=ExtResource("10_ky4n4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.430534, 6.0399895, 3.6602)
+radius = 4.0
+time_to_activate = 4.0

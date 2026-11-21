@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3 uid="uid://duk3auaf4dvdg"]
+
+[ext_resource type="Script" uid="uid://b8tpp0vvsb6jb" path="res://ui/hud/gold/gold_label.gd" id="1_20kr6"]
+
+[node name="GoldLabel" type="Label"]
+custom_minimum_size = Vector2(0, 25)
+text = "99 Gold"
+script = ExtResource("1_20kr6")
+gold = 90

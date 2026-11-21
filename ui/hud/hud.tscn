@@ -1,7 +1,9 @@
-[gd_scene load_steps=3 format=3 uid="uid://cdmpm8eftbl1q"]
+[gd_scene load_steps=5 format=3 uid="uid://cdmpm8eftbl1q"]
 
 [ext_resource type="PackedScene" uid="uid://mtkx8658rgru" path="res://ui/hud/exp/experience_bar.tscn" id="1_xmswo"]
 [ext_resource type="PackedScene" uid="uid://glvakwl4plrh" path="res://ui/hud/health/health_bar.tscn" id="2_4d6w6"]
+[ext_resource type="PackedScene" uid="uid://duk3auaf4dvdg" path="res://ui/hud/gold/gold_label.tscn" id="3_e0nub"]
+[ext_resource type="Script" uid="uid://cjhy7qhkv6irh" path="res://ui/hud/hud_bridge.gd" id="4_w75iv"]
 
 [node name="Hud" type="Control"]
 layout_mode = 3
@@ -43,7 +45,10 @@ max_health = 100.0
 layout_mode = 2
 size_flags_horizontal = 10
 
-[node name="GoldLabel" type="Label" parent="Top/HBoxContainer/Right"]
-custom_minimum_size = Vector2(0, 25)
+[node name="GoldLabel" parent="Top/HBoxContainer/Right" instance=ExtResource("3_e0nub")]
 layout_mode = 2
-text = "99 Gold"
+text = "12 gold"
+gold = 12
+
+[node name="Bridge" type="Node" parent="."]
+script = ExtResource("4_w75iv")

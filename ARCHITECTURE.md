@@ -35,6 +35,25 @@ MainMenu.play_pressed(letter) → Main starts a Run for that letter
 Run.finished → Main shows the main menu again (a game-over screen will take its place)
 ```
 
+`Run.finished` fires when the player dies or picks "Quit to main menu" in the pause menu
+(`GameplayUi.quit_requested`).
+
+## Gameplay UI
+
+`Run` owns one `GameplayUi`, the single place that shows things over gameplay besides the HUD:
+
+- **Popups**: `gameplay_ui.open_popup(content)` wraps any Control in a `ModalPopup` (the frame in `ui/popup/`) and
+  returns it; the popup emits `opened` once faded in and `closed` once faded out, then frees itself. Content closes
+  its popup by declaring and emitting `close_requested`. While popups are open the game runs at the lowest
+  `time_scale` among them (0.2 by default, set on `modal_popup.tscn` or per call).
+- **Notifications**: `gameplay_ui.notify(text)` stacks a short toast under the HUD.
+- **Pause**: ui_cancel, Android's back button, the on-screen pause button or losing focus on mobile pause the tree
+  and open `PauseMenu`; Settings opens `SettingsMenu` over it.
+
+`GameplayUi` is the only code that sets `Engine.time_scale` or `SceneTree.paused` during a run, and resets both when
+it leaves the tree. Each kind lives on its own CanvasLayer (popups 10, toasts and pause button 11, pause 20); the
+screen-wide CRT/VHS pass in `Main` sits above them at 100.
+
 No screen frees itself or changes the scene tree root.
 
 ## Run: the composition root
@@ -168,6 +187,10 @@ Each feature folder keeps its scene and main script at the top and splits the re
 | `main.tscn`, `main.gd` | `Main`: the main scene; switches between the menu and runs |
 | `run/` | `Run`: composition root of a play session |
 | `ui/screens/main_menu/`, `ui/theme.tres` | title screen and shared theme |
+| `ui/vhs_background.gdshader` | CRT/VHS effect: over the whole game in `Main`, stronger behind popups |
+| `ui/gameplay_ui/` | `GameplayUi` (popups, notifications, pause) and `NotificationToast` |
+| `ui/popup/` | `ModalPopup`: the frame any popup content is shown in, and its `checkboard.gdshader` |
+| `ui/pause_menu/`, `ui/settings_menu/` | `PauseMenu` and `SettingsMenu` popup content |
 | `world/map/` | `Map`: letter mesh, collision, navigation; emits `ready_for_player` |
 | `world/map/floor/` | `checker.gdshader` and `checker_floor.tres`: the checkered letter |
 | `world/map/void/` | `fog_sea.gdshader` (fog layers under the map), `FloatingToys` + `toy.gdshader` (shapes in the void) |

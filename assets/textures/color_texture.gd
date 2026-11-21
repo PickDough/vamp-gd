@@ -12,7 +12,6 @@ extends ImageTexture
 
 @export var size: Vector2i = Vector2i(16, 16):
 	set(val):
-		print("size changed: ", val)
 		size = val
 		_set_image()
 
@@ -22,6 +21,6 @@ func _init() -> void:
 
 
 func _set_image() -> void:
-	var image = Image.create(size.x, size.y, true, Image.FORMAT_RGBA8)
+	var image := Image.create(size.x, size.y, true, Image.FORMAT_RGBA8)
 	image.fill(color)
 	set_image(image)

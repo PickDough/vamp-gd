@@ -1,0 +1,30 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/pause_menu/pause_menu.gd" id="1_pause"]
+
+[node name="PauseMenu" type="VBoxContainer"]
+custom_minimum_size = Vector2(360, 0)
+theme_override_constants/separation = 18
+script = ExtResource("1_pause")
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 2
+theme_type_variation = &"Title"
+text = "Paused"
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="."]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+
+[node name="Continue" type="Button" parent="."]
+layout_mode = 2
+text = "Continue"
+
+[node name="Settings" type="Button" parent="."]
+layout_mode = 2
+text = "Settings"
+
+[node name="Quit" type="Button" parent="."]
+layout_mode = 2
+text = "Quit to main menu"

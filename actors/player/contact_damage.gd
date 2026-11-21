@@ -29,7 +29,7 @@ func _physics_process(_delta: float) -> void:
 	for target in target_finder.find_nearest(global_position, contact_range, 1):
 		var away := target.global_position.direction_to(global_position)
 		away.y = 0.0
-		var hit := HitInfo.new(score.current_minute)
+		var hit := HitInfo.new(score.current_minute * target.base_damage)
 		hit.hit_point = target.global_position
 		hit.hit_direction = away.normalized()
 		contacted.emit(hit)

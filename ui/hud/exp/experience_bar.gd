@@ -1,4 +1,5 @@
 @tool
+class_name ExperienceBar
 extends ProgressBar
 
 ## The HUD's experience bar: a ProgressBar filled to experience_progress (0 to 100), with its Label child showing
@@ -12,15 +13,15 @@ extends ProgressBar
 @export var level: int:
 	set(value):
 		level = value
-		if not level_label:
+		if not _level_label:
 			return
-		level_label.text = "%d/%d" % [level, max_level]
+		_level_label.text = "%d/%d" % [level, max_level]
 
 @export var max_level: int:
 	set(value):
 		max_level = value
-		if not level_label:
+		if not _level_label:
 			return
-		level_label.text = "%d/%d" % [level, max_level]
+		_level_label.text = "%d/%d" % [level, max_level]
 
-@onready var level_label: Label = $Label
+@onready var _level_label: Label = $Label

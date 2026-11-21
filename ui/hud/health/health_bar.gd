@@ -1,4 +1,5 @@
 @tool
+class_name HealthBar
 extends TextureProgressBar
 
 ## The HUD's health bar: a TextureProgressBar filled to health / max_health, with the current health in its Label
@@ -7,7 +8,7 @@ extends TextureProgressBar
 
 @export var health: float:
 	set(val):
-		health = clamp(val, 0.0, max_health) if max_health > 0.0 else maxf(val, 0.0)
+		health = clampf(val, 0.0, max_health) if max_health > 0.0 else maxf(val, 0.0)
 		_sync()
 
 @export var max_health: float:
@@ -22,11 +23,10 @@ extends TextureProgressBar
 			return
 		_sync()
 
-var health_label: Label
+@onready var _health_label: Label = $Label
 
 
 func _enter_tree() -> void:
-	health_label = $Label as Label
 	_sync()
 
 
@@ -38,16 +38,16 @@ func _ready() -> void:
 
 func _sync() -> void:
 	value = 0.0 if max_health <= 0.0 else health / max_health * 100.0
-	if not health_label:
+	if not _health_label:
 		return
-	health_label.text = "%*.*f" % [4, 1, health]
+	_health_label.text = "%*.*f" % [4, 1, health]
 
 
 func _on_minimum_size_changed() -> void:
-	var txt := texture_progress
-	if txt == null:
+	var fill := texture_progress as ColorTexture
+	if fill == null:
 		return
 	var min_size := custom_minimum_size
 	if min_size.x <= 0.0 or min_size.y <= 0.0:
 		return
-	txt.size = Vector2i(int(min_size.x), int(min_size.y))
+	fill.size = Vector2i(int(min_size.x), int(min_size.y))

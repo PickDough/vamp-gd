@@ -66,6 +66,7 @@ align_position_with_view = Callable()
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("7_health")
+max_health = 100.0
 
 [node name="OnHitEffect" type="Node" parent="."]
 script = ExtResource("8_on_hit")
