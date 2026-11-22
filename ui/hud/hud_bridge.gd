@@ -1,19 +1,27 @@
 class_name HudBridge
-extends Node
+extends Control
 
-## Root of the HUD: holds the health bar, the experience bar and the gold label, and gives them their starting
-## values when it is ready.
+## Root of the HUD: holds the health bar, the experience bar and the gold label, and keeps them in step with the
+## player it takes from DI, starting from the player's health and level when it is ready. Add it after the player.
 
-@onready var health_bar: HealthBar = TreeQuery.must_find_under(get_parent(), HealthBar)
-@onready var experience_bar: ExperienceBar = TreeQuery.must_find_under(get_parent(), ExperienceBar)
-@onready var gold_label: GoldLabel = TreeQuery.must_find_under(get_parent(), GoldLabel)
+var _player: PlayerBody
+
+@onready var health_bar: HealthBar = TreeQuery.must_find_under(self, HealthBar)
+@onready var experience_bar: ExperienceBar = TreeQuery.must_find_under(self, ExperienceBar)
+@onready var gold_label: GoldLabel = TreeQuery.must_find_under(self, GoldLabel)
 
 
-func setup(player: PlayerBody) -> void:
-	player.damaged.connect(_update_health_on_hit)
-	player.health_changed.connect(_update_health)
-	player.experience_gained.connect(_update_experience)
-	player.gold_gained.connect(_update_gold)
+func _enter_tree() -> void:
+	_player = DI.get_instance(PlayerBody)
+	_player.damaged.connect(_update_health_on_hit)
+	_player.health_changed.connect(_update_health)
+	_player.experience_gained.connect(_update_experience)
+	_player.gold_gained.connect(_update_gold)
+
+
+func _ready() -> void:
+	_update_health(_player.current_health, _player.max_health)
+	_show_experience()
 
 
 func _update_health(health: float, max_health: float) -> void:
@@ -25,9 +33,16 @@ func _update_health_on_hit(hit: HitInfo) -> void:
 	health_bar.health -= hit.amount
 
 
-func _update_experience(experience: int) -> void:
-	experience_bar.experience_progress = experience
+func _update_experience(_experience: int) -> void:
+	_show_experience()
 
 
 func _update_gold(gold: int) -> void:
 	gold_label.gold = gold
+
+
+func _show_experience() -> void:
+	var attributes := _player.player_attributes
+	experience_bar.max_level = attributes.max_level
+	experience_bar.level = attributes.level
+	experience_bar.experience_progress = attributes.level_progress * 100.0

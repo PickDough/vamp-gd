@@ -3,7 +3,8 @@ extends RigidBody3D
 
 ## The ragdoll left behind by a dead enemy: an instance of its model in its body color, a shade darker, with matte
 ## cartoon shading and its collision shape. Over its timeout it burns away (ragdoll_dissolve.gdshader: a glowing
-## ember front eats through it, starting after DISSOLVE_DELAY) and then frees itself.
+## ember front eats through it, starting after DISSOLVE_DELAY) and then frees itself. It copies what it needs from the
+## enemy when it enters the tree, so create it while the enemy is alive and add it to the scene root right away.
 
 const RAGDOLL_COLLISION_LAYER := 1 << 4
 const RAGDOLL_COLLISION_MASK := 1
@@ -13,17 +14,24 @@ const DEAD_DARKENING := 0.25
 const DISSOLVE_DELAY := 0.3
 
 var _material := ShaderMaterial.new()
+var _body: Enemy
+var _timeout: float
 
 
-func setup(body: Enemy, timeout: float) -> void:
-	global_position = body.global_position
-	global_rotation = body.global_rotation
+func _init(body: Enemy, timeout: float) -> void:
+	transform = body.global_transform.orthonormalized()
+	_timeout = timeout
 	angular_damp = RAGDOLL_ANGULAR_DAMP
 	mass = body.mass
 	collision_layer = RAGDOLL_COLLISION_LAYER
 	collision_mask = RAGDOLL_COLLISION_MASK
-	_add_visuals(body)
-	_dissolve_over(timeout)
+	_body = body
+
+
+func _ready() -> void:
+	_add_visuals(_body)
+	_body = null
+	_dissolve_over(_timeout)
 
 
 func _add_visuals(body: Enemy) -> void:

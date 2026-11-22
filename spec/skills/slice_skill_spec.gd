@@ -1,6 +1,5 @@
 extends SceneSpec
 
-const SLICE_ACTION_SCENE := "res://skills/slice/slice_action.tscn"
 const FLOOR_EPSILON := 0.01
 
 
@@ -136,7 +135,7 @@ func spec() -> void:
 					var full_health: float = health_of(near).max_health
 					var extra_distance := horizontal_distance(far, player) - horizontal_distance(near, player)
 
-					var template := (load(SLICE_ACTION_SCENE) as PackedScene).instantiate()
+					var template := DI.instantiate(SliceAction)
 					var base_box_size: Vector3 = (template as SliceAction).hitbox_size
 					var base_mesh_scale := (TreeQuery.find_under(template, MeshInstance3D) as MeshInstance3D).scale
 					template.free()

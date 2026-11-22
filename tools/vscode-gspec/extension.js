@@ -1,8 +1,16 @@
-// Lists and runs gspec specs in the Test Explorer. All work goes through
+// Lists, runs and debugs gspec specs in the Test Explorer. All work goes through
 // res://spec/support/vscode_runner.tscn, which prints one JSON event per line.
+//
+// Debug runs the same way as Run, headless, but connected to the Redot editor's script debugger (--remote-debug),
+// with the workspace's enabled .gd breakpoints passed on the command line (--breakpoints). Execution stops in the
+// Redot editor, which shows the stack and variables and steps. Its debug server only listens while the editor plays
+// a scene unless Debug > Keep Debug Server Open is checked, so Debug checks the port first. An engine paused at a
+// breakpoint doesn't run its main loop, so it can't draw a window or handle SIGTERM: debug engines stay headless and
+// are stopped with SIGKILL.
 const vscode = require('vscode');
 const cp = require('child_process');
 const fs = require('fs');
+const net = require('net');
 const path = require('path');
 
 const MARKER = '@@GSPEC@@';
@@ -19,19 +27,69 @@ function activate(context) {
 
   const controller = vscode.tests.createTestController('gspec', 'GSpec');
   context.subscriptions.push(controller);
+  const log = vscode.window.createOutputChannel('GSpec');
+  context.subscriptions.push(log);
 
   // Test item -> { file, filter } for running it: the spec file plus a description filter.
   const targets = new WeakMap();
 
   const toUri = (resPath) => vscode.Uri.file(path.join(root, resPath.replace(/^res:\/\//, '')));
+  const config = () => vscode.workspace.getConfiguration('gspec');
 
-  // Runs the engine with the runner scene, calling onEvent per JSON event and onOutput per other line.
-  function runEngine(args, token, onEvent, onOutput) {
+  // Engines still running, killed when the extension shuts down so none outlive the window.
+  const engines = new Set();
+  const stops = new Map();
+  context.subscriptions.push({ dispose: () => engines.forEach((engine) => stops.get(engine)()) });
+
+  // Enabled breakpoints in this project's .gd files, as Redot's --breakpoints list (res://path:line, 1-based).
+  function breakpointList() {
+    return vscode.debug.breakpoints
+      .filter((breakpoint) => breakpoint.enabled && breakpoint instanceof vscode.SourceBreakpoint)
+      .map((breakpoint) => breakpoint.location)
+      .filter((location) => location.uri.fsPath.startsWith(root + path.sep) && location.uri.fsPath.endsWith('.gd'))
+      .map((location) => {
+        const relative = path.relative(root, location.uri.fsPath).split(path.sep).join('/');
+        return `res://${relative}:${location.range.start.line + 1}`;
+      });
+  }
+
+  function isListening(port) {
     return new Promise((resolve) => {
-      const redot = vscode.workspace.getConfiguration('gspec').get('redotPath');
-      const engine = cp.spawn(redot, ['--headless', '--path', root, RUNNER_SCENE, '--', ...args], { cwd: root });
+      const socket = net.connect(port, '127.0.0.1');
+      socket.once('connect', () => {
+        socket.destroy();
+        resolve(true);
+      });
+      socket.once('error', () => resolve(false));
+    });
+  }
+
+  // Runs the engine with the runner scene, calling onEvent per JSON event and onOutput per other line. A debug run
+  // opens a window and connects to the editor's debugger; timeoutSeconds, when set, kills an engine that hangs.
+  function runEngine(args, token, onEvent, onOutput, options = {}) {
+    return new Promise((resolve) => {
+      const redot = config().get('redotPath');
+      const engineArgs = ['--headless', '--path', root];
+      if (options.debug) {
+        engineArgs.push('--remote-debug', `tcp://127.0.0.1:${config().get('debugPort')}`);
+      }
+      const stop = () => engine.kill(options.debug ? 'SIGKILL' : 'SIGTERM');
+      const breakpoints = options.debug ? breakpointList() : [];
+      if (breakpoints.length) {
+        engineArgs.push('--breakpoints', breakpoints.join(','));
+      }
+      const engine = cp.spawn(redot, [...engineArgs, RUNNER_SCENE, '--', ...args], { cwd: root });
+      engines.add(engine);
+      stops.set(engine, stop);
       if (token) {
-        token.onCancellationRequested(() => engine.kill());
+        token.onCancellationRequested(stop);
+      }
+      let timer;
+      if (options.timeoutSeconds) {
+        timer = setTimeout(() => {
+          onOutput(`GSpec: the engine didn't finish within ${options.timeoutSeconds}s (setting gspec.discoveryTimeoutSeconds); stopped it.`);
+          stop();
+        }, options.timeoutSeconds * 1000);
       }
 
       const readLines = (stream) => {
@@ -56,11 +114,17 @@ function activate(context) {
       readLines(engine.stdout);
       readLines(engine.stderr);
 
+      const finish = () => {
+        clearTimeout(timer);
+        engines.delete(engine);
+        stops.delete(engine);
+        resolve();
+      };
       engine.on('error', (error) => {
         onOutput(`Could not start Redot at "${redot}" (setting gspec.redotPath): ${error.message}`);
-        resolve();
+        finish();
       });
-      engine.on('close', () => resolve());
+      engine.on('close', finish);
     });
   }
 
@@ -110,7 +174,7 @@ function activate(context) {
       if (event.event === 'test') {
         found.push(event);
       }
-    }, (line) => output.push(line));
+    }, (line) => output.push(line), { timeoutSeconds: config().get('discoveryTimeoutSeconds') });
 
     const files = new Map();
     for (const test of found) {
@@ -142,8 +206,9 @@ function activate(context) {
     }
     controller.items.replace([...files.values()]);
 
-    if (found.length === 0 && output.some((line) => line.includes('ERROR'))) {
-      vscode.window.showWarningMessage('GSpec found no specs; see the engine output in the GSpec test run log.');
+    if (found.length === 0) {
+      log.appendLine(output.join('\n'));
+      vscode.window.showWarningMessage('GSpec found no specs; see the engine output in the GSpec output channel.');
     }
   }
 
@@ -156,7 +221,17 @@ function activate(context) {
     return leaves;
   }
 
-  async function runTests(request, token) {
+  async function runTests(request, token, debug = false) {
+    if (debug) {
+      const port = config().get('debugPort');
+      if (!(await isListening(port))) {
+        vscode.window.showErrorMessage(
+          `GSpec Debug needs the Redot editor's debug server on port ${port}. Open the project in the Redot editor ` +
+            'and check Debug > Keep Debug Server Open (or set gspec.debugPort to its network/debug/remote_port).',
+        );
+        return;
+      }
+    }
     const run = controller.createTestRun(request);
     const excluded = new Set(request.exclude || []);
     const requested = [];
@@ -179,6 +254,10 @@ function activate(context) {
       const reported = new Set();
       const output = [];
       const args = target.filter ? ['--filter', target.filter, target.file] : [target.file];
+      if (debug) {
+        const breakpoints = breakpointList();
+        run.appendOutput(`Debugging in the Redot editor with breakpoints: ${breakpoints.join(', ') || 'none'}\r\n`);
+      }
       await runEngine(args, token, (event) => {
         if (event.event !== 'result') {
           return;
@@ -204,7 +283,7 @@ function activate(context) {
       }, (line) => {
         output.push(line);
         run.appendOutput(line + '\r\n');
-      });
+      }, { debug });
 
       for (const leaf of leaves) {
         if (!reported.has(leaf) && !token.isCancellationRequested) {
@@ -216,7 +295,8 @@ function activate(context) {
   }
 
   controller.refreshHandler = discover;
-  controller.createRunProfile('Run', vscode.TestRunProfileKind.Run, runTests, true);
+  controller.createRunProfile('Run', vscode.TestRunProfileKind.Run, (request, token) => runTests(request, token), true);
+  controller.createRunProfile('Debug', vscode.TestRunProfileKind.Debug, (request, token) => runTests(request, token, true), true);
 
   let pendingDiscovery;
   const rediscover = () => {

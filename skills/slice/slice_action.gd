@@ -4,7 +4,7 @@ extends Node3D
 ## One slice: hidden while it travels to its target, then turns its -Z away from its origin so it strikes the target
 ## from behind, swings once and frees itself, hitting each target at most once. stats.area scales the blade and its
 ## hitbox but not the swing path. Targets aren't physics bodies, so each physics frame of the swing tests the
-## animated Hitbox node's box against the TargetFinder instead of an Area3D overlap.
+## animated Hitbox node's box against the TargetFinder (from DI) instead of an Area3D overlap. Build one with create().
 
 @export var critical_color: Color = Color.GOLD
 @export var hitbox_size := Vector3(0.5, 4.0, 0.5)
@@ -24,6 +24,19 @@ var _hit: HitInfo
 @onready var _hitbox: Node3D = $Hitbox
 
 
+static func create(stats: SkillStats, travel_time: float, origin: Node3D) -> SliceAction:
+	var slice := DI.instantiate(SliceAction) as SliceAction
+	slice._stats = stats
+	slice._travel_time = travel_time
+	slice._origin = origin
+	slice._hit = stats.roll_hit()
+	return slice
+
+
+func _enter_tree() -> void:
+	_target_finder = DI.get_instance(TargetFinder)
+
+
 func _ready() -> void:
 	_scale_by_area()
 	_animation_player.speed_scale *= _stats.speed
@@ -40,14 +53,6 @@ func _physics_process(_delta: float) -> void:
 
 	for target in _target_finder.find_in_box(_hitbox.global_transform, scaled_hitbox_size):
 		_hit_once(target)
-
-
-func setup(stats: SkillStats, travel_time: float, origin: Node3D, target_finder: TargetFinder) -> void:
-	_stats = stats
-	_travel_time = travel_time
-	_origin = origin
-	_target_finder = target_finder
-	_hit = _stats.roll_hit()
 
 
 func _scale_by_area() -> void:

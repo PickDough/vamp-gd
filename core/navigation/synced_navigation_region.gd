@@ -4,9 +4,15 @@ extends NavigationRegion3D
 
 ## A navigation region that rebakes at runtime and reports when the navigation server answers from the new mesh.
 ## Until the region's next sync, queries still use the mesh saved in the scene, and async region builds can
-## finish out of order, so builds run synchronously and readiness waits for a fresh region iteration.
+## finish out of order, so builds run synchronously and readiness waits for a fresh region iteration. In a running
+## game it registers itself with DI.
 
 signal navigation_ready
+
+
+func _enter_tree() -> void:
+	if not Engine.is_editor_hint():
+		DI.register(self, SyncedNavigationRegion)
 
 
 func rebake() -> void:

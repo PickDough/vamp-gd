@@ -20,8 +20,8 @@ run/max_fps=120
 
 PhantomCameraManager="*res://addons/phantom_camera/scripts/managers/phantom_camera_manager.gd"
 AutoloadGame="*uid://psd8q0g118b3"
+DI="*res://core/di/di.tscn"
 DeDraw="*res://addons/de_draw/autoload/dedraw_global.gd"
-DebugMenu="*res://addons/debug_menu/debug_menu.tscn"
 
 [debug]
 
@@ -44,7 +44,7 @@ project/assembly_name="vamp-gd"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/de_draw/plugin.cfg", "res://addons/debug_menu/plugin.cfg", "res://addons/gspec/plugin.cfg", "res://addons/phantom_camera/plugin.cfg")
+enabled=PackedStringArray("res://addons/de_draw/plugin.cfg", "res://addons/gspec/plugin.cfg", "res://addons/phantom_camera/plugin.cfg")
 
 [layer_names]
 

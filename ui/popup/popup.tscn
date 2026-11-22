@@ -1,0 +1,55 @@
+[gd_scene load_steps=7 format=3 uid="uid://cnx8mb60d33fl"]
+
+[ext_resource type="Shader" uid="uid://dpto2um7mdc6r" path="res://ui/popup/checkboard.gdshader" id="1_fqgn1"]
+[ext_resource type="Shader" uid="uid://t2opruasdbrc" path="res://ui/vhs_background.gdshader" id="2_wrryh"]
+[ext_resource type="Script" uid="uid://chhm1prdxaop8" path="res://ui/popup/modal_popup.gd" id="3_popup"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wrryh"]
+shader = ExtResource("1_fqgn1")
+shader_parameter/grid_size = Vector2(10, 10)
+shader_parameter/color1 = Color(0.8, 0.8, 0.8, 1)
+shader_parameter/color2 = Color(0.4, 0.4, 0.4, 1)
+shader_parameter/aspect_ratio_vector = Vector2(1, 1.1)
+shader_parameter/speed = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_odohb"]
+resource_local_to_scene = true
+shader = ExtResource("2_wrryh")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fqgn1"]
+resource_local_to_scene = true
+shader = ExtResource("1_fqgn1")
+shader_parameter/grid_size = Vector2(4, 4)
+shader_parameter/color1 = Color(0.5667582, 0.87858206, 0.7351194, 1)
+shader_parameter/color2 = Color(0.49729675, 0.30128843, 0.6095068, 1)
+shader_parameter/aspect_ratio_vector = Vector2(16, 9)
+shader_parameter/speed = 0.1
+
+[node name="Popup" type="Control"]
+process_mode = 3
+material = SubResource("ShaderMaterial_wrryh")
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("3_popup")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_odohb")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ColorRect" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_fqgn1")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2

@@ -21,7 +21,7 @@ var _current := PackedFloat32Array()
 var _previous := PackedFloat32Array()
 
 
-func setup(crowd_animation: VertexAnimation, id: int) -> void:
+func _init(crowd_animation: VertexAnimation, id: int) -> void:
 	crowd_id = id
 	animation = crowd_animation
 	multimesh = MultiMesh.new()

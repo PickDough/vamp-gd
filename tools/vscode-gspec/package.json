@@ -1,9 +1,9 @@
 {
   "name": "vscode-gspec",
   "displayName": "GSpec Test Explorer",
-  "description": "Lists and runs this project's gspec specs in the Test Explorer through Redot.",
+  "description": "Lists, runs and debugs this project's gspec specs in the Test Explorer through Redot.",
   "publisher": "local",
-  "version": "0.0.1",
+  "version": "0.0.3",
   "engines": {
     "vscode": "^1.80.0"
   },
@@ -22,6 +22,16 @@
           "type": "string",
           "default": "/Applications/Redot_mono.app/Contents/MacOS/Redot",
           "description": "Redot executable used to list and run specs."
+        },
+        "gspec.debugPort": {
+          "type": "number",
+          "default": 6007,
+          "description": "Port of the Redot editor's script debugger (Editor Settings > network/debug/remote_port) that Debug connects specs to."
+        },
+        "gspec.discoveryTimeoutSeconds": {
+          "type": "number",
+          "default": 120,
+          "description": "Listing specs stops an engine that runs longer than this, so a hung engine can't leave the Test Explorer empty."
         }
       }
     }

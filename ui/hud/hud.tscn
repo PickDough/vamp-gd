@@ -12,6 +12,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("4_w75iv")
 
 [node name="Top" type="VBoxContainer" parent="."]
 layout_mode = 1
@@ -49,6 +50,3 @@ size_flags_horizontal = 10
 layout_mode = 2
 text = "12 gold"
 gold = 12
-
-[node name="Bridge" type="Node" parent="."]
-script = ExtResource("4_w75iv")

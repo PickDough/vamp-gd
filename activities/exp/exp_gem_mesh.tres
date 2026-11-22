@@ -1,0 +1,5 @@
+[gd_resource type="TextMesh" format=3 uid="uid://c01vt4mlf7wru"]
+
+[resource]
+text = "XP"
+pixel_size = 0.03

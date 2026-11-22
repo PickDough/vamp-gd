@@ -61,27 +61,46 @@ No screen frees itself or changes the scene tree root.
 `Run` is the one place that knows how the pieces of a play session fit together.
 
 - **Builds** the map for the chosen letter, and spawns the player once the map reports it is ready.
-- **Wires** dependencies by handing them down: `spawner.setup(player, map.navigation_region)` and
-  `player.setup(spawner.hive)`. The spawner hands the hive its target; the player hands the hive, as a
-  `TargetFinder`, to its skills. Nothing looks dependencies up through globals.
+- **Orders** the pieces so each service is in the tree before the nodes that need it: `Score` and the map
+  (navigation region, hive) first, then the player, then the HUD. The pieces find each other through `DI` (see
+  below); `Run` doesn't pass references down.
 - **Owns run state** (`Score`: elapsed time so far; XP, gold and level later), exposed as signals for the HUD.
 - **Relays** cross-feature events once there are any: it listens to its children (an enemy died, a pickup was
   collected) and updates state or calls down into other children.
 
 Lower layers stay unaware of `Run`: they expose methods, exports and signals, and `Run` connects them.
 
-Scenes are loaded with `load()` where they're instantiated, never `preload()`ed into constants. Preloading a scene
-inside a script that other scripts depend on creates load cycles, and a scene built mid-cycle silently loses its
-exported property values.
+Scenes are never `preload()`ed into constants. Preloading a scene inside a script that other scripts depend on
+creates load cycles, and a scene built mid-cycle silently loses its exported property values.
+
+## Dependency container
+
+`DI` (`core/di/di.tscn`, an autoload scene) replaces setup methods and scene paths in scripts.
+
+- **Services**: a node registers itself in its `_enter_tree()` with `DI.register(self, Type)` (`Type` is a
+  `class_name` script, a trait or a native class; the hive registers as both `Hive` and `TargetFinder`). Consumers
+  look it up with `DI.get_instance(Type)` in their own `_enter_tree()`, which works whenever the service entered the
+  tree earlier (a parent, an earlier sibling, or something `Run` added before). A registered node is dropped from
+  the container when it leaves the tree, so a freed run leaves nothing behind.
+- **Late services**: something that may arrive after its consumer (the player, for the spawner and the hive) is
+  looked up where it's used, and may be null. Don't cache it.
+- **Scenes**: `DI.instantiate(Type)` returns a fresh instance of the scene whose root script is `Type`. The scenes
+  are listed (as paths) in `di.tscn`'s `scenes`; add a scene there to make it instantiable. Paths, not
+  `PackedScene`s, because GDScript loads an autoload scene to type its name, and a scene that loaded every game
+  scene would bring back the load cycles above.
+- Per-instance values that aren't services go through a static factory (`SliceAction.create(stats, ...)`,
+  `ModalPopup.create(content)`) or `_init(...)` for nodes built in code (`DeathBody`, `CrowdRenderer`).
+- `register` doesn't check the type (traits can't be checked at runtime); assigning the result of `get_instance`
+  to a typed variable does.
 
 ## Communication
 
 - **Call down, signal up.** A node calls methods on nodes it owns and emits signals for whoever owns it.
 - **Siblings never talk directly**; their common owner (often `Run`) connects them.
-- **Dependencies come in through `setup(...)` or `@export`**, set by the owner before or right after `add_child`.
-  Use `setup` for things that only exist at runtime (the player); use `@export` for things wired in the scene.
-- **Autoloads are services**: random numbers (`AutoloadGame.rng`), settings, saves, audio. They never hold
-  references to scene nodes, so nothing can read a freed player through them.
+- **Dependencies come from `DI` or `@export`**: `DI` for services that live elsewhere in the tree or only exist
+  at runtime (the player, the hive, the score); `@export` for things wired in the same scene.
+- **Autoloads are services**: random numbers (`AutoloadGame.rng`), the `DI` container, settings, saves, audio.
+  Only `DI` holds scene nodes, and only while they're in the tree.
 
 ## Data, values and behaviour
 
@@ -120,11 +139,10 @@ SliceAction ──HitInfo──▶ Damageable.take_hit(hit) ──▶ Health.app
   signal once there is XP to award.
 - Enemies hurt the player by contact: each physics frame the player's `ContactDamage` node asks the `TargetFinder`
   for the nearest enemy within `contact_range` and emits `contacted` with a hit worth the current minute of the
-  run, read from the `Score` that `Run` owns (`player.setup(hive, score)` passes both down).
+  run, read from the `Score` that `Run` owns (it takes both from `DI`).
 - The player's components (`Invulnerability`, `PlayerModel`, `ContactDamage`) reach up to the `PlayerBody` only to
-  subscribe to its signals (`damaged`, `died`) and never to each other. `PlayerBody` doesn't wire them together:
-  it hands `setup()` dependencies to the ones that need them (`ContactDamage`, the skills) and turns `contacted`
-  into a hit, ignored while `Invulnerability` is active. Falling too far below the last floor is the body's own
+  subscribe to its signals (`damaged`, `died`) and never to each other. `PlayerBody` doesn't wire them together
+  (the ones that need services take them from `DI`); it turns `contacted` into a hit, ignored while `Invulnerability` is active. Falling too far below the last floor is the body's own
   check (`fall_death_distance`).
 - `OnHitEffect` (`actors/shared/on_hit_effect.gd`) is the shared reaction to damage for anything that uses the
   `HitReactive` trait: it knocks its owner along the hit through `apply_impulse` and flashes it through
@@ -164,8 +182,7 @@ SliceAction ──HitInfo──▶ Damageable.take_hit(hit) ──▶ Health.app
   `map_get_closest_point_to_segment` along a short vertical probe.
 - Enemies don't block the player or each other physically. Separation between them is computed from the grid.
 - Attacks find enemies through the `TargetFinder` trait (`find_nearest`, `find_in_box`), which the hive adopts on
-  top of the same grid. `Run` hands it to the player, which hands it to its skills; skills never reference
-  `actors/`.
+  top of the same grid and registers with `DI`. Skills take it from there and never reference `actors/`.
 - Anything that changes hive state (`register`, impulses, queries) runs on the main thread, outside the step.
 - `tools/bench/enemy_bench.tscn` measures a run under a crowd of N enemies; see its doc comment.
 
@@ -194,7 +211,7 @@ Each feature folder keeps its scene and main script at the top and splits the re
 | `world/map/` | `Map`: letter mesh, collision, navigation; emits `ready_for_player` |
 | `world/map/floor/` | `checker.gdshader` and `checker_floor.tres`: the checkered letter |
 | `world/map/void/` | `fog_sea.gdshader` (fog layers under the map), `FloatingToys` + `toy.gdshader` (shapes in the void) |
-| `world/spawning/` | `EnemySpawner`, `SpawnScenario`; `setup(player, navigation_region)` |
+| `world/spawning/` | `EnemySpawner`, `SpawnScenario` |
 | `actors/player/` | `PlayerBody` (movement and knockback), `PlayerIntent`, and its components: `PlayerModel` (on the model scene: hit flash, blink, outline bounds), `Invulnerability`, `ContactDamage` |
 | `actors/player/materials/` | the player's toon materials (`body`, `head`, `limbs`, `hands`) and their shared light-blue `outline` pass |
 | `actors/enemies/` | `Enemy`, `EnemyModel`, `enemy_a.tscn` |
@@ -205,6 +222,7 @@ Each feature folder keeps its scene and main script at the top and splits the re
 | `skills/slice/` | `SliceSkill`, `SliceAction`, their scenes and stats |
 | `data/` | `SkillStats`, `PlayerAttributes`, `words/` |
 | `core/` | `AutoloadGame` (services), `TreeQuery`, `Score` |
+| `core/di/` | `DI`: the dependency container autoload (services and instantiable scenes) |
 | `core/combat/` | `Health`, `HitInfo`, `Damageable`, `HitReactive`, `TargetFinder` |
 | `core/spatial/` | `SpatialGrid` |
 | `core/physics/` | `BodyPhysics` (gravity and knockback, thread-safe), `Impulse` |

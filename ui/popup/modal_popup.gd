@@ -19,7 +19,6 @@ extends Control
 signal opened
 signal closed
 
-const SCENE_PATH := "res://ui/popup/modal_popup.tscn"
 const FADE_DURATION := 0.2
 
 @export_range(0.0, 1.0, 0.01) var time_scale: float = 0.2
@@ -43,7 +42,7 @@ var _tween: Tween? = null
 
 
 static func create(popup_content: Control) -> ModalPopup:
-	var popup := (load(SCENE_PATH) as PackedScene).instantiate() as ModalPopup
+	var popup := DI.instantiate(ModalPopup) as ModalPopup
 	popup.content = popup_content
 	return popup
 

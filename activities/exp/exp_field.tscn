@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3 uid="uid://cnooq5lwm2u05"]
+
+[ext_resource type="Script" uid="uid://62ciin6dlbdl" path="res://activities/exp/exp_field.gd" id="1_wjvve"]
+[ext_resource type="PackedScene" uid="uid://ba43wpn4eem84" path="res://activities/exp/exp_renderer.tscn" id="2_2r3wo"]
+
+[node name="ExpField" type="Node3D"]
+script = ExtResource("1_wjvve")
+
+[node name="ExpRenderer" parent="." instance=ExtResource("2_2r3wo")]

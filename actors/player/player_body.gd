@@ -4,10 +4,11 @@ uses Damageable, HitReactive
 
 ## The player character's body: turns input into walking, turning the model toward the walking direction, and
 ## jumping, and takes knockback. It announces what happens to it (damaged and died, re-emitted from its Health);
-## its components subscribe to those signals themselves (Invulnerability, PlayerModel, ContactDamage). The body only
-## hands setup() dependencies to ContactDamage and the Skills, and turns a contact into a hit, ignored while
-## invulnerable. Falling more than fall_death_distance below the last floor it stood on drains its Health outright.
-## When its Health runs out it stops moving and emits died.
+## its components subscribe to those signals themselves (Invulnerability, PlayerModel, ContactDamage). It registers
+## itself with DI, and turns a contact into a hit, ignored while invulnerable. Falling more than fall_death_distance
+## below the last floor it stood on drains its Health outright. When its Health runs out it stops moving and emits
+## died. add_experience() adds to its own copy of player_attributes (one per run) and emits level_up with each level
+## reached, in order.
 ##
 ## Knockback comes from BodyPhysics.consume_impulse() and is added to the velocity only around move_and_slide(), so
 ## the push lasts exactly as long as the impulse instead of carrying over into the next frame's walking velocity.
@@ -15,10 +16,10 @@ uses Damageable, HitReactive
 signal damaged(hit: HitInfo)
 signal died
 signal health_changed(health: float, max_health: float)
-@warning_ignore("unused_signal")
 signal experience_gained(experience: int)
 @warning_ignore("unused_signal")
 signal gold_gained(gold: int)
+signal level_up(level: int)
 
 const DIRECTION_EPSILON := 0.001
 const ANGLE_EPSILON := 1e-5
@@ -39,18 +40,28 @@ var is_close_to_floor: bool:  # lint-ignore: private-member
 var is_invulnerable: bool:
 	get:
 		return _invulnerability.is_active
+var current_health: float:
+	get:
+		return _health.current
+var max_health: float:
+	get:
+		return _health.max_health
 
 var _physics := BodyPhysics.new()
 var _last_floor_height: float = NAN
 
 @onready var _model: PlayerModel = $Mesh
 @onready var _ground_ray: RayCast3D = $GroundRay
-@onready var _skills: Node3D = $Skills
 @onready var _invulnerability: Invulnerability = $Invulnerability
 @onready var _contact_damage: ContactDamage = $ContactDamage
 
 
+func _enter_tree() -> void:
+	DI.register(self, PlayerBody)
+
+
 func _ready() -> void:
+	player_attributes = player_attributes.duplicate()
 	_ground_ray.target_position = Vector3.DOWN * ground_check
 	_health.damaged.connect(damaged.emit)
 	_health.died.connect(_on_health_died)
@@ -74,11 +85,6 @@ func _physics_process(delta: float) -> void:
 	_check_fall()
 
 
-func setup(target_finder: TargetFinder, score: Score) -> void:
-	_contact_damage.setup(target_finder, score)
-	_skills.propagate_call(&"setup", [target_finder])
-
-
 func take_hit(hit: HitInfo) -> void:
 	if not is_invulnerable:
 		_health.apply(hit)
@@ -90,6 +96,14 @@ func apply_impulse(impulse: Impulse) -> void:
 
 func show_tint(color: Color) -> void:
 	_model.show_tint(color)
+
+
+func add_experience(experience: int) -> void:
+	var previous_level := player_attributes.level
+	player_attributes.experience_points += experience
+	experience_gained.emit(experience)
+	for reached in range(previous_level + 1, player_attributes.level + 1):
+		level_up.emit(reached)
 
 
 func _is_in_physics_space() -> bool:

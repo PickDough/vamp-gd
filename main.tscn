@@ -5,6 +5,22 @@
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_screen"]
 shader = ExtResource("2_vhs")
+shader_parameter/intensity = 1.0
+shader_parameter/focus = 0.0
+shader_parameter/curvature = 0.050000002375
+shader_parameter/scanline_strength = 0.16
+shader_parameter/scanline_count = 360.0
+shader_parameter/vignette = 0.4400000209
+shader_parameter/corner_radius = 0.0450000021375
+shader_parameter/chroma_offset = 1.2
+shader_parameter/line_jitter = 0.5
+shader_parameter/noise_strength = 0.035
+shader_parameter/tracking_strength = 0.25
+shader_parameter/tracking_speed = 0.12
+shader_parameter/focus_blur = 3.0
+shader_parameter/focus_dim = 0.45
+shader_parameter/focus_desaturate = 0.65
+shader_parameter/focus_tint = Color(0.38, 0.3, 0.45, 1)
 
 [node name="Main" type="Node"]
 script = ExtResource("1_main")

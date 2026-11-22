@@ -35,7 +35,6 @@ var _candidates := PackedInt32Array()
 var _is_grid_stale: bool = true
 var _max_hit_radius: float = 0.0
 var _navigation_map: RID
-var _target: Node3D? = null
 var _gravity: Vector3
 var _step_context: StepContext
 var _active_buckets: int = 1
@@ -44,6 +43,13 @@ var _positions := PackedVector3Array()
 var _instances := PackedFloat32Array()
 var _previous_instances := PackedFloat32Array()
 var _crowd_sizes := PackedInt32Array()
+
+
+func _enter_tree() -> void:
+	DI.register(self, Hive)
+	DI.register(self, TargetFinder)
+	var navigation_region: SyncedNavigationRegion = DI.get_instance(SyncedNavigationRegion)
+	_navigation_map = navigation_region.get_navigation_map()
 
 
 func _ready() -> void:
@@ -66,11 +72,6 @@ func _physics_process(delta: float) -> void:
 	_grid.rebuild(_positions)
 	_is_grid_stale = false
 	_draw_crowds()
-
-
-func setup(navigation_map: RID, target: Node3D) -> void:
-	_navigation_map = navigation_map
-	_target = target
 
 
 func register(enemy: Enemy, position: Vector3, chases: bool) -> void:
@@ -168,8 +169,7 @@ func _crowd_for(enemy: Enemy) -> int:
 		if crowd.animation == animation:
 			return crowd.crowd_id
 
-	var crowd := CrowdRenderer.new()
-	crowd.setup(animation, _crowds.size())
+	var crowd := CrowdRenderer.new(animation, _crowds.size())
 	add_child(crowd)
 	_crowds.append(crowd)
 	_crowd_sizes.append(0)
@@ -214,8 +214,8 @@ func _rebuild_grid() -> void:
 
 
 func _new_step_context(delta: float) -> StepContext:
-	var target := _target
-	var has_target := target != null and is_instance_valid(target)
+	var target: PlayerBody? = DI.get_instance(PlayerBody)
+	var has_target := target != null
 	var target_position := target.global_position if has_target else Vector3.ZERO
 	return StepContext.new(
 		delta,

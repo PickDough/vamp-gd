@@ -3,7 +3,7 @@ extends Node3D
 
 ## Spawns enemies around the player on the navigation mesh, following the spawn scenario whose start time passed
 ## most recently, and registers them with its Hive. Fresh spawns keep min_spawn_distance away, outside the
-## player's immediate attack range.
+## player's immediate attack range. Takes the navigation region from DI, and the player from DI once it has spawned.
 
 const PICK_ATTEMPTS := 16
 
@@ -15,12 +15,16 @@ const PICK_ATTEMPTS := 16
 var time_since_start: float = 0.0
 
 var _spawn_carry: float = 0.0
-var _player: Node3D? = null
 var _navigation_region_rid: RID
 
 @onready var hive: Hive = $Hive
 
 @onready var _tick_timer: Timer = $TickTimer
+
+
+func _enter_tree() -> void:
+	var navigation_region: SyncedNavigationRegion = DI.get_instance(SyncedNavigationRegion)
+	_navigation_region_rid = navigation_region.get_rid()
 
 
 func _ready() -> void:
@@ -33,12 +37,6 @@ func _process(delta: float) -> void:
 	time_since_start += delta
 
 
-func setup(player: Node3D, navigation_region: NavigationRegion3D) -> void:
-	_player = player
-	_navigation_region_rid = navigation_region.get_rid()
-	hive.setup(navigation_region.get_navigation_map(), player)
-
-
 func spawn(scene: PackedScene, spawn_point: Vector3, chases: bool = true) -> Enemy:
 	var enemy := scene.instantiate() as Enemy
 	add_child(enemy)
@@ -48,8 +46,8 @@ func spawn(scene: PackedScene, spawn_point: Vector3, chases: bool = true) -> Ene
 
 func _on_tick() -> void:
 	var scenario := SpawnScenario.active_at(spawn_scenarios, time_since_start)
-	var player := _player
-	if scenario == null or player == null or not is_instance_valid(player) or scenario.enemy_scenes.is_empty():
+	var player: PlayerBody? = DI.get_instance(PlayerBody)
+	if scenario == null or player == null or scenario.enemy_scenes.is_empty():
 		return
 
 	_spawn_carry += scenario.amount_per_tick / sub_ticks_per_tick

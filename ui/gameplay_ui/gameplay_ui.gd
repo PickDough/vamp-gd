@@ -15,9 +15,6 @@ signal popup_closed(popup: ModalPopup)
 signal pause_changed(is_paused: bool)
 signal quit_requested
 
-const PAUSE_MENU_SCENE_PATH := "res://ui/pause_menu/pause_menu.tscn"
-const SETTINGS_MENU_SCENE_PATH := "res://ui/settings_menu/settings_menu.tscn"
-const NOTIFICATION_SCENE_PATH := "res://ui/gameplay_ui/notification_toast.tscn"
 const NOTIFICATION_FADE_DURATION := 0.25
 const SETTINGS_BACKDROP_INTENSITY := 1.0
 
@@ -72,7 +69,7 @@ func open_popup(content: Control, time_scale: float? = null) -> ModalPopup:
 
 
 func notify(text: String, duration: float = notification_duration) -> void:
-	var toast := (load(NOTIFICATION_SCENE_PATH) as PackedScene).instantiate() as NotificationToast
+	var toast := DI.instantiate(NotificationToast) as NotificationToast
 	toast.text = text
 	toast.modulate.a = 0.0
 	_notifications.add_child(toast)
@@ -97,7 +94,7 @@ func pause() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_pause_button.hide()
 
-	_pause_menu = (load(PAUSE_MENU_SCENE_PATH) as PackedScene).instantiate() as PauseMenu
+	_pause_menu = DI.instantiate(PauseMenu) as PauseMenu
 	_pause_menu.continue_pressed.connect(_resume)
 	_pause_menu.settings_pressed.connect(_open_settings)
 	_pause_menu.quit_pressed.connect(_on_pause_menu_quit_pressed)
@@ -138,7 +135,7 @@ func _on_cancel() -> void:
 func _open_settings() -> void:
 	if _settings_popup != null:
 		return
-	var settings := (load(SETTINGS_MENU_SCENE_PATH) as PackedScene).instantiate() as SettingsMenu
+	var settings := DI.instantiate(SettingsMenu) as SettingsMenu
 	var popup := ModalPopup.create(settings)
 	popup.backdrop_intensity = SETTINGS_BACKDROP_INTENSITY
 	popup.closed.connect(_on_settings_closed.bind(popup))

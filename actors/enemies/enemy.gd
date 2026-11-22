@@ -65,8 +65,7 @@ func show_tint(color: Color) -> void:
 
 
 func _on_health_died(hit: HitInfo) -> void:
-	var ragdoll := DeathBody.new()
+	var ragdoll := DeathBody.new(self, death_timeout)
 	get_tree().root.add_child(ragdoll)
-	ragdoll.setup(self, death_timeout)
 	ragdoll.apply_impulse(hit.hit_direction * death_force, hit.hit_point)
 	queue_free()

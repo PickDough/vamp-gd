@@ -13,7 +13,6 @@ extends GSpec
 ## still but still falls and takes knockback.
 
 const MAIN_SCENE := "res://main.tscn"
-const RUN_SCENE := "res://run/run.tscn"
 const ENEMY_A_SCENE := "res://actors/enemies/enemy_a.tscn"
 const TIME_SCALE := 4.0
 const PLAYER_SPAWN_TIMEOUT := 10.0
@@ -49,7 +48,7 @@ func start_scene(path: String) -> Node:
 
 
 func start_run(letter: String) -> Run:
-	var run := (load(RUN_SCENE) as PackedScene).instantiate() as Run
+	var run := DI.instantiate(Run) as Run
 	run.letter = letter
 	await _change_scene(run)
 	await wait_for_player(run)

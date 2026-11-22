@@ -168,8 +168,9 @@ Editors never format a file saved by `files.autoSave: afterDelay`, so the worksp
   with `get_parent()` or `../` paths is allowed, for example for a component node that works on its owner
   (`OnHitEffect`).
 - Connect a node's signals in one place, either in the scene or in `_ready()`, not both.
-- Load scenes with `load()` where you instantiate them; don't `preload()` them into constants. Scene preloads
-  create load cycles that leave exported properties unset (see ARCHITECTURE.md).
+- Instantiate scenes with `DI.instantiate(Type)` and list new ones in `core/di/di.tscn`; don't `preload()` them
+  into constants. Scene preloads create load cycles that leave exported properties unset (see ARCHITECTURE.md).
+- Take services from `DI.get_instance(Type)` in `_enter_tree()`; don't add `setup()` methods for them.
 - No magic numbers: give values a named constant, or an `@export` when designers should tune them.
 
 ## Autoloads

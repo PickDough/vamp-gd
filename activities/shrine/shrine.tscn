@@ -13,7 +13,7 @@ size = Vector3(0.5, 2.5, 0.5)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_xif3b"]
 render_priority = 0
 shader = ExtResource("1_a8p28")
-shader_parameter/progress = -163.55833333332222
+shader_parameter/progress = 0.0
 shader_parameter/outer_radius = 0.5
 shader_parameter/thickness = 0.06
 shader_parameter/fill_color = Color(0.9867299, 0.55577785, 0.30401477, 1)
