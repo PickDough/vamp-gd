@@ -15,6 +15,10 @@ extends Resource
 @export var target_range: float = 1.0
 
 
+func apply_upgrade(upgrade: SkillUpgrade) -> void:
+	pass
+
+
 func roll_hit() -> HitInfo:
 	var is_critical := AutoloadGame.rng.randf() < critical_chance
 	return HitInfo.new(damage * (critical_multiplier if is_critical else 1.0), is_critical)

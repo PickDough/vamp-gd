@@ -8,7 +8,10 @@ uses Damageable, HitReactive
 ## itself with DI, and turns a contact into a hit, ignored while invulnerable. Falling more than fall_death_distance
 ## below the last floor it stood on drains its Health outright. When its Health runs out it stops moving and emits
 ## died. add_experience() adds to its own copy of player_attributes (one per run) and emits level_up with each level
-## reached, in order.
+## reached, in order. `skills` lists the skills under its Skills node, collected when it enters the tree and before
+## it registers with DI, so whoever waits for it there finds them (a skill leaves the list when it leaves the tree);
+## add_skill() puts another one there and emits skill_added. With accepts_input off it ignores walking and jumping
+## input (its owner turns it off while menus that use the same keys are open).
 ##
 ## Knockback comes from BodyPhysics.consume_impulse() and is added to the velocity only around move_and_slide(), so
 ## the push lasts exactly as long as the impulse instead of carrying over into the next frame's walking velocity.
@@ -20,6 +23,7 @@ signal experience_gained(experience: int)
 @warning_ignore("unused_signal")
 signal gold_gained(gold: int)
 signal level_up(level: int)
+signal skill_added(skill: Skill)
 
 const DIRECTION_EPSILON := 0.001
 const ANGLE_EPSILON := 1e-5
@@ -31,21 +35,22 @@ const ANGLE_EPSILON := 1e-5
 @export var mass: float = 1.0
 @export var fall_death_distance: float = 20.0
 
-var facing: Vector3:
-	get:
-		return -_model.global_basis.z
+var accepts_input: bool = true
 var is_close_to_floor: bool:  # lint-ignore: private-member
 	get:
 		return _ground_ray.is_colliding()
-var is_invulnerable: bool:
-	get:
-		return _invulnerability.is_active
 var current_health: float:
 	get:
 		return _health.current
 var max_health: float:
 	get:
 		return _health.max_health
+
+var skills: Array[Skill] = []
+
+var _is_invulnerable: bool:
+	get:
+		return _invulnerability.is_active
 
 var _physics := BodyPhysics.new()
 var _last_floor_height: float = NAN
@@ -54,9 +59,13 @@ var _last_floor_height: float = NAN
 @onready var _ground_ray: RayCast3D = $GroundRay
 @onready var _invulnerability: Invulnerability = $Invulnerability
 @onready var _contact_damage: ContactDamage = $ContactDamage
+@onready var _skills_root: Node3D = $Skills
 
 
 func _enter_tree() -> void:
+	for child in get_node(^"Skills").get_children():  # lint-ignore: node-reference
+		if child is Skill:
+			_track_skill(child as Skill)
 	DI.register(self, PlayerBody)
 
 
@@ -86,7 +95,7 @@ func _physics_process(delta: float) -> void:
 
 
 func take_hit(hit: HitInfo) -> void:
-	if not is_invulnerable:
+	if not _is_invulnerable:
 		_health.apply(hit)
 
 
@@ -106,12 +115,20 @@ func add_experience(experience: int) -> void:
 		level_up.emit(reached)
 
 
+func add_skill(skill: Skill) -> void:
+	_skills_root.add_child(skill)
+	_track_skill(skill)
+	skill_added.emit(skill)
+
+
 func _is_in_physics_space() -> bool:
 	return PhysicsServer3D.body_get_direct_state(get_rid()) != null
 
 
 func _read_intent() -> PlayerIntent:
 	var intent := PlayerIntent.new()
+	if not accepts_input:
+		return intent
 	intent.jump = Input.is_action_just_pressed("ui_accept") and is_on_floor()
 	var input_direction := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	intent.direction = (transform.basis * Vector3(input_direction.x, 0.0, input_direction.y)).normalized()
@@ -138,6 +155,11 @@ func _turn_toward(world_direction: Vector3, delta: float) -> void:
 	var angle: float = current.get_rotation_quaternion().angle_to(target.get_rotation_quaternion())
 	var weight := minf(1.0, rotation_speed * delta / angle) if angle > ANGLE_EPSILON else 1.0
 	_model.global_basis = current.slerp(target, weight).orthonormalized()
+
+
+func _track_skill(skill: Skill) -> void:
+	skills.append(skill)
+	skill.tree_exiting.connect(skills.erase.bind(skill), CONNECT_ONE_SHOT)
 
 
 func _check_fall() -> void:

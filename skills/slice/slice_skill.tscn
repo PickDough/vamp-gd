@@ -1,11 +1,51 @@
-[gd_scene format=3 uid="uid://cujm2xqu4j158"]
+[gd_scene load_steps=12 format=3 uid="uid://cujm2xqu4j158"]
 
 [ext_resource type="Script" uid="uid://00cnsgkb6uop" path="res://skills/slice/slice_skill.gd" id="1_qjb4v"]
 [ext_resource type="Resource" uid="uid://dwncfj1fsowgy" path="res://skills/slice/slice_stats.tres" id="2_stats"]
+[ext_resource type="Script" uid="uid://xdoksto04ma3" path="res://data/skills/skill_uprade.gd" id="3_upgrade"]
+[ext_resource type="Texture2D" path="res://skills/slice/slice_icon.svg" id="4_icon"]
+
+[sub_resource type="Resource" id="Upgrade_damage_flat"]
+script = ExtResource("3_upgrade")
+attribute = 0
+additive_value = 2.0
+
+[sub_resource type="Resource" id="Upgrade_damage_percent"]
+script = ExtResource("3_upgrade")
+attribute = 0
+multiplicative_value = 0.15
+
+[sub_resource type="Resource" id="Upgrade_speed"]
+script = ExtResource("3_upgrade")
+attribute = 1
+multiplicative_value = 0.15
+
+[sub_resource type="Resource" id="Upgrade_area"]
+script = ExtResource("3_upgrade")
+attribute = 2
+multiplicative_value = 0.2
+
+[sub_resource type="Resource" id="Upgrade_cooldown"]
+script = ExtResource("3_upgrade")
+attribute = 3
+multiplicative_value = -0.1
+
+[sub_resource type="Resource" id="Upgrade_count"]
+script = ExtResource("3_upgrade")
+attribute = 6
+additive_value = 1.0
+
+[sub_resource type="Resource" id="Upgrade_range"]
+script = ExtResource("3_upgrade")
+attribute = 7
+additive_value = 3.0
 
 [node name="SliceSkill" type="Node3D"]
 script = ExtResource("1_qjb4v")
-stats = ExtResource("2_stats")
 base_travel_speed = 35.0
+display_name = "Slice"
+icon = ExtResource("4_icon")
+stats = ExtResource("2_stats")
+upgrade_pool = Array[ExtResource("3_upgrade")]([SubResource("Upgrade_damage_flat"), SubResource("Upgrade_damage_percent"), SubResource("Upgrade_speed"), SubResource("Upgrade_area"), SubResource("Upgrade_cooldown"), SubResource("Upgrade_count"), SubResource("Upgrade_range")])
 
 [node name="Cooldown" type="Timer" parent="."]

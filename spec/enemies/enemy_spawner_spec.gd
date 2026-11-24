@@ -79,7 +79,7 @@ func spec() -> void:
 
 					var opening := _quiet_scenario(spawner, 3)
 					var later := _quiet_scenario(spawner, 6)
-					later.start_time = spawner.time_since_start + 6.0
+					later.start_time = spawner._time_since_start + 6.0
 					_restart_spawning(run, [opening, later])
 
 					var count := func() -> int:

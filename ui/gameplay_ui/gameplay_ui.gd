@@ -5,10 +5,10 @@ extends Node
 ## code that changes Engine.time_scale or pauses the tree, and it puts both back when it leaves the tree.
 ##
 ## `open_popup(content)` shows any Control in a ModalPopup; open popups slow the game to the lowest `time_scale` among
-## them (or the one passed in). Pausing stops the tree on top of that; popups freeze under the pause menu and carry on
-## when it closes. Settings open over the pause menu with a lighter backdrop so the pause menu stays readable behind
-## them. ui_cancel (and Android's back button) closes settings, then resumes, then closes a dismissible popup, and
-## otherwise pauses.
+## them (or the one passed in) and show the mouse, which goes back to its earlier mode once the last one closes.
+## Pausing stops the tree on top of that; popups freeze under the pause menu and carry on when it closes. Settings
+## open over the pause menu with a lighter backdrop so the pause menu stays readable behind them. ui_cancel (and
+## Android's back button) closes settings, then resumes, then closes a dismissible popup, and otherwise pauses.
 
 signal popup_opened(popup: ModalPopup)
 signal popup_closed(popup: ModalPopup)
@@ -21,12 +21,17 @@ const SETTINGS_BACKDROP_INTENSITY := 1.0
 @export var notification_duration: float = 2.5
 @export var max_notifications: int = 4
 
+var has_open_popups: bool:
+	get:
+		return not _popups.is_empty()
+
 var _is_paused: bool = false
 var _popups: Array[ModalPopup] = []
 var _pause_popup: ModalPopup? = null
 var _pause_menu: PauseMenu? = null
 var _settings_popup: ModalPopup? = null
 var _mouse_mode_before_pause: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
+var _mouse_mode_before_popups: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
 
 @onready var _popup_root: Control = $PopupLayer/Popups
 @onready var _notifications: VBoxContainer = $OverlayLayer/Overlay/Notifications
@@ -61,6 +66,9 @@ func open_popup(content: Control, time_scale: float? = null) -> ModalPopup:
 	if time_scale != null:
 		popup.time_scale = time_scale
 	popup.closed.connect(_on_popup_closed.bind(popup))
+	if _popups.is_empty():
+		_mouse_mode_before_popups = Input.mouse_mode
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_popups.append(popup)
 	_popup_root.add_child(popup)
 	_refresh_time_scale()
@@ -152,6 +160,8 @@ func _refresh_time_scale() -> void:
 
 func _on_popup_closed(popup: ModalPopup) -> void:
 	_popups.erase(popup)
+	if _popups.is_empty():
+		Input.mouse_mode = _mouse_mode_before_popups
 	_refresh_time_scale()
 	popup_closed.emit(popup)
 

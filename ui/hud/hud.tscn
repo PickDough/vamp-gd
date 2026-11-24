@@ -1,9 +1,11 @@
-[gd_scene load_steps=5 format=3 uid="uid://cdmpm8eftbl1q"]
+[gd_scene load_steps=7 format=3 uid="uid://cdmpm8eftbl1q"]
 
 [ext_resource type="PackedScene" uid="uid://mtkx8658rgru" path="res://ui/hud/exp/experience_bar.tscn" id="1_xmswo"]
 [ext_resource type="PackedScene" uid="uid://glvakwl4plrh" path="res://ui/hud/health/health_bar.tscn" id="2_4d6w6"]
 [ext_resource type="PackedScene" uid="uid://duk3auaf4dvdg" path="res://ui/hud/gold/gold_label.tscn" id="3_e0nub"]
 [ext_resource type="Script" uid="uid://cjhy7qhkv6irh" path="res://ui/hud/hud_bridge.gd" id="4_w75iv"]
+[ext_resource type="Script" path="res://ui/hud/skills/skill_bar.gd" id="5_skills"]
+[ext_resource type="Theme" uid="uid://rei6snss6xx7" path="res://ui/theme.tres" id="6_theme"]
 
 [node name="Hud" type="Control"]
 layout_mode = 3
@@ -50,3 +52,19 @@ size_flags_horizontal = 10
 layout_mode = 2
 text = "12 gold"
 gold = 12
+
+[node name="SkillBar" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -104.0
+offset_top = 96.0
+offset_right = -104.0
+offset_bottom = 160.0
+grow_horizontal = 0
+mouse_filter = 2
+theme = ExtResource("6_theme")
+theme_override_constants/separation = 8
+alignment = 2
+script = ExtResource("5_skills")

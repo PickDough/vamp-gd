@@ -9,7 +9,7 @@ extends Node3D
 @export var critical_color: Color = Color.GOLD
 @export var hitbox_size := Vector3(0.5, 4.0, 0.5)
 
-var scaled_hitbox_size: Vector3
+var _scaled_hitbox_size: Vector3
 
 var _stats: SkillStats
 var _travel_time: float = 0.0
@@ -51,13 +51,13 @@ func _physics_process(_delta: float) -> void:
 	if not _is_swinging:
 		return
 
-	for target in _target_finder.find_in_box(_hitbox.global_transform, scaled_hitbox_size):
+	for target in _target_finder.find_in_box(_hitbox.global_transform, _scaled_hitbox_size):
 		_hit_once(target)
 
 
 func _scale_by_area() -> void:
 	_mesh.scale *= _stats.area
-	scaled_hitbox_size = hitbox_size * _stats.area
+	_scaled_hitbox_size = hitbox_size * _stats.area
 
 
 func _swing() -> void:

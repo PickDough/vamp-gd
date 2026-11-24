@@ -13,6 +13,8 @@ extends Node
 ## are strings rather than PackedScene resources so this autoload scene loads nothing when scripts that use `DI` are
 ## compiled; the scenes are loaded once, when the container is ready.
 
+signal scene_registered(type: Variant)
+
 @export_file("*.tscn") var scenes: Array[String] = []
 
 var _instances: Dictionary[Variant, Object] = { }
@@ -31,6 +33,7 @@ func register(instance: Object, type: Variant) -> void:
 		var unregister := _unregister.bind(node)
 		if not node.tree_exiting.is_connected(unregister):
 			node.tree_exiting.connect(unregister, CONNECT_ONE_SHOT)
+	scene_registered.emit(type)
 
 
 func get_instance(type: Variant) -> Variant:
@@ -38,6 +41,14 @@ func get_instance(type: Variant) -> Variant:
 	if instance != null and not is_instance_valid(instance):
 		_instances.erase(type)
 		return null
+	return instance
+
+
+func get_instance_async(type: Variant) -> Variant:  # lint-ignore: private-member
+	var instance: Object? = _instances.get(type)
+	while instance == null:
+		await scene_registered
+		instance = _instances.get(type)
 	return instance
 
 

@@ -17,7 +17,7 @@ func spec() -> void:
 					await hold(&"ui_right", 0.35)
 					expect(player.global_position.x - start.x).to(be_greater_than(1.0))
 					expect(absf(player.global_position.z - start.z)).to(be_less_than(0.1))
-					expect(player.facing.dot(Vector3.RIGHT)).to(be_greater_than(0.9))
+					expect(_facing_of(player).dot(Vector3.RIGHT)).to(be_greater_than(0.9))
 
 					var stopped_at := player.global_position
 					await wait_seconds(0.25)
@@ -25,7 +25,7 @@ func spec() -> void:
 
 					await hold(&"ui_left", 0.35)
 					expect(player.global_position.x).to(be_close_to(start.x, 0.5))
-					expect(player.facing.dot(Vector3.LEFT)).to(be_greater_than(0.9))
+					expect(_facing_of(player).dot(Vector3.LEFT)).to(be_greater_than(0.9))
 
 					var floor_y := player.global_position.y
 					await tap(&"ui_accept")
@@ -40,3 +40,7 @@ func spec() -> void:
 					expect(player.global_position.y).to(be_close_to(floor_y, 0.05)),
 			),
 	)
+
+
+func _facing_of(player: PlayerBody) -> Vector3:
+	return -(TreeQuery.find_under(player, PlayerModel) as PlayerModel).global_basis.z

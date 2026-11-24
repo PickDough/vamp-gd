@@ -6,10 +6,11 @@ extends Node
 
 const SECONDS_PER_MINUTE := 60.0
 
-var time_playing: float = 0.0
 var current_minute: int:
 	get:
-		return floori(time_playing / SECONDS_PER_MINUTE) + 1
+		return floori(_time_playing / SECONDS_PER_MINUTE) + 1
+
+var _time_playing: float = 0.0
 
 
 func _enter_tree() -> void:
@@ -17,4 +18,4 @@ func _enter_tree() -> void:
 
 
 func _process(delta: float) -> void:
-	time_playing += delta
+	_time_playing += delta

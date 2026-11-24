@@ -43,7 +43,7 @@ func spec() -> void:
 					if not await wait_until(hurt, "the enemy reaches and hurts the player", CONTACT_TIMEOUT):
 						return
 					expect(health.current).to(eq(health.max_health - damage))
-					expect(player.is_invulnerable).to(be_true())
+					expect(player._is_invulnerable).to(be_true())
 					var hit_distance := horizontal_distance(player, enemy)
 
 					await wait_seconds(KNOCKBACK_SECONDS)
@@ -62,7 +62,7 @@ func spec() -> void:
 					if not await wait_until(almost_over, "the invulnerability is about to end", window):
 						return
 					expect(health.current).to(eq(health.max_health - damage))
-					run.score.time_playing = LATER_MINUTE_START
+					run.score._time_playing = LATER_MINUTE_START
 					var later_damage := float(run.score.current_minute)
 					if not await wait_until(hurt_again, "the enemy hurts the player again", CONTACT_TIMEOUT):
 						return

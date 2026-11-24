@@ -23,6 +23,20 @@ static func find_under(
 	return null
 
 
+static func find_under_all(node: Node?, type: Variant, recursive: bool = false) -> Array[Node]:
+	var found: Array[Node] = []
+	if node == null:
+		return found
+
+	for child in node.get_children():
+		if is_instance_of(child, type):
+			found.append(child)
+		if recursive:
+			found.append_array(find_under_all(child, type, recursive))
+
+	return found
+
+
 static func must_find_under(
 	node: Node?,
 	type: Variant,

@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://pw7u461ly8xp" path="res://actors/player/player_body.gd" id="1_6krb1"]
 [ext_resource type="PackedScene" uid="uid://bk0ccn0br1xyt" path="res://assets/models/player_mesh.tscn" id="1_qyate"]
-[ext_resource type="Script" uid="uid://d3oevuo0eixaj" path="res://data/player_attributes.gd" id="2_fp1l2"]
+[ext_resource type="Script" uid="uid://d3oevuo0eixaj" path="res://data/player/player_attributes.gd" id="2_fp1l2"]
 [ext_resource type="Script" uid="uid://bd046eokvcnu2" path="res://addons/phantom_camera/scripts/phantom_camera_host/phantom_camera_host.gd" id="3_slimw"]
 [ext_resource type="Script" uid="uid://csjccrhj5wnx7" path="res://addons/phantom_camera/scripts/phantom_camera/phantom_camera_3d.gd" id="4_opu4b"]
 [ext_resource type="Script" uid="uid://8umksf8e80fw" path="res://addons/phantom_camera/scripts/resources/tween_resource.gd" id="5_qu1nm"]
@@ -61,8 +61,6 @@ follow_damping = true
 follow_damping_value = Vector3(0.5, 0.5, 0.5)
 follow_distance = 8.0
 spring_length = 8.0
-align_transform_with_view = Callable()
-align_position_with_view = Callable()
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("7_health")

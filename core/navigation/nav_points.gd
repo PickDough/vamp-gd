@@ -12,20 +12,10 @@ static func random_inset(region: RID, layers: int, inset: float, attempts: int) 
 	var fallback := NavigationServer3D.region_get_random_point(region, layers, true)
 	for i in attempts:
 		var point := NavigationServer3D.region_get_random_point(region, layers, true)
-		if is_inset(region, point, inset):
+		if _is_inset(region, point, inset):
 			return point
 
 	return fallback
-
-
-static func is_inset(region: RID, point: Vector3, inset: float) -> bool:
-	for i in INSET_SAMPLES:
-		var sample := point + _flat_direction(i * TAU / INSET_SAMPLES) * inset
-		var closest := NavigationServer3D.region_get_closest_point(region, sample)
-		if closest.distance_squared_to(sample) > ON_MESH_SLACK * ON_MESH_SLACK:
-			return false
-
-	return true
 
 
 static func around(
@@ -44,6 +34,16 @@ static func around(
 			return point
 
 	return null
+
+
+static func _is_inset(region: RID, point: Vector3, inset: float) -> bool:
+	for i in INSET_SAMPLES:
+		var sample := point + _flat_direction(i * TAU / INSET_SAMPLES) * inset
+		var closest := NavigationServer3D.region_get_closest_point(region, sample)
+		if closest.distance_squared_to(sample) > ON_MESH_SLACK * ON_MESH_SLACK:
+			return false
+
+	return true
 
 
 static func _flat_direction(angle: float) -> Vector3:

@@ -152,7 +152,7 @@ func spec() -> void:
 								var to_near := slice.global_position.distance_to(near.global_position)
 								var to_far := slice.global_position.distance_to(far.global_position)
 								expect(minf(to_near, to_far)).to(be_less_than(0.1))
-								var box_size: Vector3 = (slice as SliceAction).scaled_hitbox_size
+								var box_size: Vector3 = (slice as SliceAction)._scaled_hitbox_size
 								expect(box_size.is_equal_approx(base_box_size * area)).to(be_true())
 								var mesh := TreeQuery.find_under(slice, MeshInstance3D) as MeshInstance3D
 								expect(mesh.scale.is_equal_approx(base_mesh_scale * area)).to(be_true())

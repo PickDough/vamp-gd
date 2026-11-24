@@ -12,7 +12,7 @@ const PICK_ATTEMPTS := 16
 @export var sub_ticks_per_tick: int = 3
 @export var min_spawn_distance: float = 10.0
 
-var time_since_start: float = 0.0
+var _time_since_start: float = 0.0
 
 var _spawn_carry: float = 0.0
 var _navigation_region_rid: RID
@@ -34,7 +34,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	time_since_start += delta
+	_time_since_start += delta
 
 
 func spawn(scene: PackedScene, spawn_point: Vector3, chases: bool = true) -> Enemy:
@@ -45,7 +45,7 @@ func spawn(scene: PackedScene, spawn_point: Vector3, chases: bool = true) -> Ene
 
 
 func _on_tick() -> void:
-	var scenario := SpawnScenario.active_at(spawn_scenarios, time_since_start)
+	var scenario := SpawnScenario.active_at(spawn_scenarios, _time_since_start)
 	var player: PlayerBody? = DI.get_instance(PlayerBody)
 	if scenario == null or player == null or scenario.enemy_scenes.is_empty():
 		return

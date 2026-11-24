@@ -27,6 +27,8 @@ extends Resource
 @export var experience_multiplier: float = 1.5
 @export var max_level: int = 99
 
+@export var skill_limit: int = 4
+
 var level: int:
 	get:
 		var reached := 1
