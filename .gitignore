@@ -44,3 +44,6 @@ server.pipe
 
 # Python bytecode from tools/lint.
 __pycache__/
+
+
+.redot
