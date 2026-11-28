@@ -4,6 +4,7 @@ extends SceneSpec
 ## icon. With Slice as the only skill, every option is a distinct Slice upgrade.
 
 const FADE_WAIT := 1.2
+const CHOICE_TIMEOUT := 1.0
 const LEVEL_2_EXPERIENCE := 100
 const LEVEL_3_EXPERIENCE := 250
 
@@ -19,15 +20,16 @@ func spec() -> void:
 					var slice := TreeQuery.find_under(run.player, SliceSkill) as SliceSkill
 
 					run.player.add_experience(LEVEL_2_EXPERIENCE)
+					if not await _wait_for_choice():
+						return
 					var choice := find(LevelUpChoice) as LevelUpChoice
-					expect(choice).not_to(be_null())
 					var upgrades: Array[SkillUpgrade] = []
 					for reward in choice._options:
 						expect(reward.skill == slice).to(be_true())
 						expect(reward.upgrade).not_to(be_null())
 						expect(upgrades.has(reward.upgrade)).to(be_false())
 						upgrades.append(reward.upgrade)
-					expect(upgrades.size()).to(eq(run._level_up_rewarder.options_count))
+					expect(upgrades.size()).to(eq(run._level_up_rewarder.options))
 
 					await wait_seconds(FADE_WAIT)
 					await click(find_all(choice, Button)[0] as Button)
@@ -44,8 +46,10 @@ func spec() -> void:
 					var slice := TreeQuery.find_under(run.player, SliceSkill) as SliceSkill
 
 					run.player.add_experience(LEVEL_3_EXPERIENCE)
+					if not await _wait_for_choice():
+						return
 					expect(find_all(run, LevelUpChoice).size()).to(eq(1))
-					expect(run._level_up_rewarder._pending_choices).to(eq(1))
+					expect(run._level_up_rewarder._rewards_to_choose).to(eq(2))
 
 					await wait_seconds(FADE_WAIT)
 					await click(find_all(find(LevelUpChoice), Button)[0] as Button)
@@ -99,3 +103,9 @@ func _idle_run() -> Run:
 	var run := await start_run("A")
 	clear_enemies(run)
 	return run
+
+
+func _wait_for_choice() -> bool:
+	var shown := func() -> bool:
+		return find(LevelUpChoice) != null
+	return await wait_until(shown, "the level-up choice opens", CHOICE_TIMEOUT)

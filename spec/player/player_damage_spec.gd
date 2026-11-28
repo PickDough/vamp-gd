@@ -14,7 +14,7 @@ func spec() -> void:
 		"Player under attack",
 		func() -> void:
 			it(
-				"is hurt by a touching enemy for the minute of the run, knocked away, flashed and briefly invulnerable",
+				"is hurt by a touching enemy for base damage times the minute, knocked away and briefly invulnerable",
 				func() -> void:
 					var run := await start_run("A")
 					var player := run.player
@@ -30,7 +30,7 @@ func spec() -> void:
 						player.global_position + Vector3.RIGHT * 4.0,
 					)
 					var enemy := spawn_enemy(start, true)
-					var damage := float(run.score.current_minute)
+					var damage := run.score.current_minute * enemy.base_damage
 
 					var overlay := (TreeQuery.find_under(player, MeshInstance3D) as MeshInstance3D).material_overlay
 					var flash_opacities: Array[float] = []
@@ -63,7 +63,7 @@ func spec() -> void:
 						return
 					expect(health.current).to(eq(health.max_health - damage))
 					run.score._time_playing = LATER_MINUTE_START
-					var later_damage := float(run.score.current_minute)
+					var later_damage := run.score.current_minute * enemy.base_damage
 					if not await wait_until(hurt_again, "the enemy hurts the player again", CONTACT_TIMEOUT):
 						return
 					expect(later_damage).to(be_greater_than(damage))

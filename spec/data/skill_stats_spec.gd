@@ -1,7 +1,7 @@
 extends GSpec
 
-## SkillStats.apply_upgrade: an upgrade's additive_value is added to its attribute, and its multiplicative_value
-## raises it by that fraction (0.2 is +20%, -0.1 is -10%).
+## SkillStats.apply_upgrade: an upgrade's additive_value is added to its attribute, and its attribute is multiplied
+## by its multiplicative_value (1.2 is +20%, 0.9 is -10%).
 
 
 func spec() -> void:
@@ -13,25 +13,25 @@ func spec() -> void:
 				func() -> void:
 					var stats := SkillStats.new()
 					stats.damage = 10.0
-					stats.apply_upgrade(_upgrade(SkillUpgrade.SkillAttribute.Damage, 2.0, 0.0))
+					stats.apply_upgrade(_upgrade(SkillStats.SkillAttribute.DAMAGE, 2.0, 1.0))
 					expect(stats.damage).to(be_close_to(12.0, 0.001)),
 			)
 
 			it(
-				"raises its attribute by an upgrade's multiplicative_value as a fraction",
+				"multiplies its attribute by an upgrade's multiplicative_value",
 				func() -> void:
 					var stats := SkillStats.new()
 					stats.area = 1.0
 					stats.cooldown = 2.0
-					stats.apply_upgrade(_upgrade(SkillUpgrade.SkillAttribute.Area, 0.0, 0.2))
-					stats.apply_upgrade(_upgrade(SkillUpgrade.SkillAttribute.Cooldown, 0.0, -0.1))
+					stats.apply_upgrade(_upgrade(SkillStats.SkillAttribute.AREA, 0.0, 1.2))
+					stats.apply_upgrade(_upgrade(SkillStats.SkillAttribute.COOLDOWN, 0.0, 0.9))
 					expect(stats.area).to(be_close_to(1.2, 0.001))
 					expect(stats.cooldown).to(be_close_to(1.8, 0.001)),
 			),
 	)
 
 
-func _upgrade(attribute: SkillUpgrade.SkillAttribute, additive: float, multiplicative: float) -> SkillUpgrade:
+func _upgrade(attribute: SkillStats.SkillAttribute, additive: float, multiplicative: float) -> SkillUpgrade:
 	var upgrade := SkillUpgrade.new()
 	upgrade.attribute = attribute
 	upgrade.additive_value = additive

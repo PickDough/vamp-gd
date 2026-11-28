@@ -121,6 +121,10 @@ func add_skill(skill: Skill) -> void:
 	skill_added.emit(skill)
 
 
+func add_skill_upgrade(skill: Skill, upgrade: SkillUpgrade) -> void:
+	skill.add_upgrade(upgrade)
+
+
 func _is_in_physics_space() -> bool:
 	return PhysicsServer3D.body_get_direct_state(get_rid()) != null
 

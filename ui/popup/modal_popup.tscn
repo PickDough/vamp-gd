@@ -1,16 +1,43 @@
-[gd_scene load_steps=10 format=3 uid="uid://vv50efdgeehi"]
+[gd_scene load_steps=11 format=3 uid="uid://vv50efdgeehi"]
 
 [ext_resource type="Shader" uid="uid://dpto2um7mdc6r" path="res://ui/popup/checkboard.gdshader" id="1_fqgn1"]
 [ext_resource type="Shader" uid="uid://t2opruasdbrc" path="res://ui/vhs_background.gdshader" id="2_wrryh"]
 [ext_resource type="Script" uid="uid://chhm1prdxaop8" path="res://ui/popup/modal_popup.gd" id="3_popup"]
 [ext_resource type="Theme" uid="uid://rei6snss6xx7" path="res://ui/theme.tres" id="4_theme"]
-[ext_resource type="Shader" path="res://ui/popup/crt_panel.gdshader" id="5_crt"]
+[ext_resource type="Shader" uid="uid://bicreuf0hs426" path="res://ui/popup/crt_panel.gdshader" id="5_crt"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_odohb"]
 resource_local_to_scene = true
 shader = ExtResource("2_wrryh")
 shader_parameter/intensity = 2.0
 shader_parameter/focus = 1.0
+shader_parameter/curvature = 0.025
+shader_parameter/scanline_strength = 0.16
+shader_parameter/scanline_count = 360.0
+shader_parameter/vignette = 0.22
+shader_parameter/corner_radius = 0.03
+shader_parameter/chroma_offset = 1.2
+shader_parameter/line_jitter = 0.5
+shader_parameter/noise_strength = 0.035
+shader_parameter/tracking_strength = 0.25
+shader_parameter/tracking_speed = 0.12
+shader_parameter/focus_blur = 3.0
+shader_parameter/focus_dim = 0.45
+shader_parameter/focus_desaturate = 0.65
+shader_parameter/focus_tint = Color(0.38, 0.3, 0.45, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_crt"]
+resource_local_to_scene = true
+shader = ExtResource("5_crt")
+shader_parameter/panel_rect = Vector4(0, 0, 1, 1)
+shader_parameter/curvature = 0.12
+shader_parameter/scanline_strength = 0.14
+shader_parameter/scanline_count = 360.0
+shader_parameter/vignette = 0.35
+shader_parameter/corner_radius = 0.06
+shader_parameter/sheen = 0.06
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_frame"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_fqgn1"]
 resource_local_to_scene = true
@@ -20,12 +47,6 @@ shader_parameter/color1 = Color(0.5667582, 0.87858206, 0.7351194, 1)
 shader_parameter/color2 = Color(0.49729675, 0.30128843, 0.6095068, 1)
 shader_parameter/aspect_ratio_vector = Vector2(1, 1)
 shader_parameter/speed = 0.1
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_crt"]
-resource_local_to_scene = true
-shader = ExtResource("5_crt")
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_frame"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
 content_margin_left = 40.0

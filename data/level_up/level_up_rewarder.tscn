@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3]
 
-[ext_resource type="Script" path="res://core/level_up/level_up_rewarder.gd" id="1_rewarder"]
+[ext_resource type="Script" path="res://data/level_up/level_up_rewarder.gd" id="1_rewarder"]
 [ext_resource type="PackedScene" uid="uid://cujm2xqu4j158" path="res://skills/slice/slice_skill.tscn" id="2_slice"]
 
 [node name="LevelUpRewarder" type="Node"]

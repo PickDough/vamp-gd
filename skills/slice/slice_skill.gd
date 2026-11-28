@@ -27,7 +27,7 @@ func _ready() -> void:
 
 
 func _cast() -> void:
-	for target in _target_finder.find_nearest(global_position, stats.target_range, stats.count):
+	for target in _target_finder.find_nearest(global_position, stats.target_range, int(stats.count)):
 		_send_slice_to(target)
 
 

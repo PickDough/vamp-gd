@@ -35,7 +35,7 @@ func refresh() -> void:
 
 func _draw_badges() -> void:
 	var slot := 0
-	for attribute: SkillUpgrade.SkillAttribute in SkillUpgrade.SkillAttribute.values():
+	for attribute: SkillStats.SkillAttribute in SkillStats.SkillAttribute.values():
 		var taken := skill.upgrade_count(attribute)
 		if taken > 0:
 			UpgradeBadge.draw(self, attribute, _badge_center(slot), badge_radius, taken)

@@ -2,33 +2,31 @@
 
 [ext_resource type="Script" uid="uid://00cnsgkb6uop" path="res://skills/slice/slice_skill.gd" id="1_qjb4v"]
 [ext_resource type="Resource" uid="uid://dwncfj1fsowgy" path="res://skills/slice/slice_stats.tres" id="2_stats"]
-[ext_resource type="Script" uid="uid://xdoksto04ma3" path="res://data/skills/skill_uprade.gd" id="3_upgrade"]
-[ext_resource type="Texture2D" path="res://skills/slice/slice_icon.svg" id="4_icon"]
+[ext_resource type="Script" uid="uid://xdoksto04ma3" path="res://data/skills/skill_upgrade.gd" id="3_upgrade"]
+[ext_resource type="Texture2D" uid="uid://dpsott60g660a" path="res://skills/slice/slice_icon.svg" id="4_icon"]
 
 [sub_resource type="Resource" id="Upgrade_damage_flat"]
 script = ExtResource("3_upgrade")
-attribute = 0
 additive_value = 2.0
 
 [sub_resource type="Resource" id="Upgrade_damage_percent"]
 script = ExtResource("3_upgrade")
-attribute = 0
-multiplicative_value = 0.15
+multiplicative_value = 1.15
 
 [sub_resource type="Resource" id="Upgrade_speed"]
 script = ExtResource("3_upgrade")
 attribute = 1
-multiplicative_value = 0.15
+multiplicative_value = 1.15
 
 [sub_resource type="Resource" id="Upgrade_area"]
 script = ExtResource("3_upgrade")
 attribute = 2
-multiplicative_value = 0.2
+multiplicative_value = 1.2
 
 [sub_resource type="Resource" id="Upgrade_cooldown"]
 script = ExtResource("3_upgrade")
 attribute = 3
-multiplicative_value = -0.1
+multiplicative_value = 0.9
 
 [sub_resource type="Resource" id="Upgrade_count"]
 script = ExtResource("3_upgrade")

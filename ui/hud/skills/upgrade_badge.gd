@@ -8,21 +8,21 @@ extends RefCounted
 
 const FILL := Color(0.08, 0.06, 0.12, 0.9)
 const RIM := Color(0.93, 0.9, 0.97)
-const COLORS: Dictionary[SkillUpgrade.SkillAttribute, Color] = {
-	SkillUpgrade.SkillAttribute.Damage: Color(1.0, 0.42, 0.42),
-	SkillUpgrade.SkillAttribute.Speed: Color(0.55, 0.85, 1.0),
-	SkillUpgrade.SkillAttribute.Area: Color(0.57, 0.88, 0.73),
-	SkillUpgrade.SkillAttribute.Cooldown: Color(0.75, 0.65, 1.0),
-	SkillUpgrade.SkillAttribute.CriticalChance: Color(1.0, 0.84, 0.3),
-	SkillUpgrade.SkillAttribute.CriticalMultiplier: Color(1.0, 0.6, 0.2),
-	SkillUpgrade.SkillAttribute.Count: Color(0.93, 0.9, 0.97),
-	SkillUpgrade.SkillAttribute.TargetRange: Color(0.45, 0.95, 0.95),
+const COLORS: Dictionary[SkillStats.SkillAttribute, Color] = {
+	SkillStats.SkillAttribute.DAMAGE: Color(1.0, 0.42, 0.42),
+	SkillStats.SkillAttribute.SPEED: Color(0.55, 0.85, 1.0),
+	SkillStats.SkillAttribute.AREA: Color(0.57, 0.88, 0.73),
+	SkillStats.SkillAttribute.COOLDOWN: Color(0.75, 0.65, 1.0),
+	SkillStats.SkillAttribute.CRITICAL_CHANCE: Color(1.0, 0.84, 0.3),
+	SkillStats.SkillAttribute.CRITICAL_MULTIPLIER: Color(1.0, 0.6, 0.2),
+	SkillStats.SkillAttribute.COUNT: Color(0.93, 0.9, 0.97),
+	SkillStats.SkillAttribute.TARGET_RANGE: Color(0.45, 0.95, 0.95),
 }
 
 
 static func draw(
 	canvas: CanvasItem,
-	attribute: SkillUpgrade.SkillAttribute,
+	attribute: SkillStats.SkillAttribute,
 	center: Vector2,
 	radius: float,
 	count: int = 1,
@@ -36,29 +36,29 @@ static func draw(
 
 static func _draw_symbol(
 	canvas: CanvasItem,
-	attribute: SkillUpgrade.SkillAttribute,
+	attribute: SkillStats.SkillAttribute,
 	center: Vector2,
 	r: float,
 	color: Color,
 ) -> void:
 	var width := maxf(1.5, r * 0.3)
 	match attribute:
-		SkillUpgrade.SkillAttribute.Damage:
+		SkillStats.SkillAttribute.DAMAGE:
 			_polygon(canvas, center, r, [Vector2(0, -1), Vector2(0.8, 1), Vector2(-0.8, 1)], color)
-		SkillUpgrade.SkillAttribute.Speed:
+		SkillStats.SkillAttribute.SPEED:
 			_chevrons(canvas, center, r, color, width)
-		SkillUpgrade.SkillAttribute.Area:
+		SkillStats.SkillAttribute.AREA:
 			canvas.draw_arc(center, r, 0.0, TAU, 20, color, width)
 			canvas.draw_circle(center, r * 0.3, color)
-		SkillUpgrade.SkillAttribute.Cooldown:
+		SkillStats.SkillAttribute.COOLDOWN:
 			_clock(canvas, center, r, color, width)
-		SkillUpgrade.SkillAttribute.CriticalChance:
+		SkillStats.SkillAttribute.CRITICAL_CHANCE:
 			_polygon(canvas, center, r, [Vector2(0, -1), Vector2(0.7, 0), Vector2(0, 1), Vector2(-0.7, 0)], color)
-		SkillUpgrade.SkillAttribute.CriticalMultiplier:
+		SkillStats.SkillAttribute.CRITICAL_MULTIPLIER:
 			_cross(canvas, center, r * 0.75, color, width * 1.3, true)
-		SkillUpgrade.SkillAttribute.Count:
+		SkillStats.SkillAttribute.COUNT:
 			_dots(canvas, center, r, color)
-		SkillUpgrade.SkillAttribute.TargetRange:
+		SkillStats.SkillAttribute.TARGET_RANGE:
 			canvas.draw_arc(center, r * 0.75, 0.0, TAU, 16, color, width)
 			_cross(canvas, center, r, color, width, false)
 

@@ -26,7 +26,7 @@ func skill_name() -> String:
 	return String(script.get_global_name())
 
 
-func upgrade_count(attribute: SkillUpgrade.SkillAttribute) -> int:
+func upgrade_count(attribute: SkillStats.SkillAttribute) -> int:
 	var taken := 0
 	for upgrade in _upgrades:
 		if upgrade.attribute == attribute:

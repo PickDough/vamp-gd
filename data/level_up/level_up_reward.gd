@@ -14,3 +14,10 @@ var title: String:
 func _init(reward_skill: Skill, reward_upgrade: SkillUpgrade? = null) -> void:
 	skill = reward_skill
 	upgrade = reward_upgrade
+
+
+func apply(player: PlayerBody) -> void:
+	if upgrade != null:
+		player.add_skill_upgrade(skill, upgrade)
+	else:
+		player.add_skill(skill)

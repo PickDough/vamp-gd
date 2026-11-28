@@ -39,6 +39,10 @@ var _mouse_mode_before_popups: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
 @onready var _pause_root: Control = $PauseLayer/Pause
 
 
+func _enter_tree() -> void:
+	DI.register(self, GameplayUi)
+
+
 func _ready() -> void:
 	_pause_button.pressed.connect(pause)
 

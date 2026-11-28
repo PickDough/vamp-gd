@@ -18,7 +18,7 @@ func spec() -> void:
 					clear_enemies(run)
 					var skill := TreeQuery.find_under(player, SliceSkill) as SliceSkill
 					skill.stats.critical_chance = 0.0
-					var count := skill.stats.count
+					var count := int(skill.stats.count)
 					var slice_range: float = skill.stats.target_range
 					var damage: float = skill.stats.damage
 					var region: RID = map.navigation_region.get_rid()
