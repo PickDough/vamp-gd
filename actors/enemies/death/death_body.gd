@@ -8,7 +8,7 @@ extends RigidBody3D
 
 const RAGDOLL_COLLISION_LAYER := 1 << 4
 const RAGDOLL_COLLISION_MASK := 1
-const RAGDOLL_ANGULAR_DAMP := 5.0
+const RAGDOLL_ANGULAR_DAMP := 14.0
 const DISSOLVE_SHADER_PATH := "res://actors/enemies/death/ragdoll_dissolve.gdshader"
 const DEAD_DARKENING := 0.25
 const DISSOLVE_DELAY := 0.3

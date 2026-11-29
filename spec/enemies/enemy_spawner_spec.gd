@@ -15,7 +15,6 @@ func spec() -> void:
 					var player: PlayerBody = run.player
 					if player == null:
 						return
-					TreeQuery.find_under(player, SliceSkill).free()
 					var spawner: EnemySpawner = run.map.enemy_spawner
 					var scenario := _quiet_scenario(spawner, ENEMY_LIMIT)
 					_restart_spawning(run, [scenario])
@@ -74,7 +73,6 @@ func spec() -> void:
 					var player: PlayerBody = run.player
 					if player == null:
 						return
-					TreeQuery.find_under(player, SliceSkill).free()
 					var spawner: EnemySpawner = run.map.enemy_spawner
 
 					var opening := _quiet_scenario(spawner, 3)

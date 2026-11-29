@@ -25,7 +25,6 @@ uses Damageable, HitReactive
 ]
 @export var ragdoll_shape: Shape3D
 @export var ragdoll_shape_scale: float = 1.0
-@export var death_force: float = 10.0
 @export var death_timeout: float = 2.0
 @export var base_damage: float = 2.5
 
@@ -41,7 +40,7 @@ var tint := Color.WHITE:
 
 
 func _ready() -> void:
-	_health.died.connect(_on_health_died)
+	_health.died.connect(_on_died)
 
 
 func _exit_tree() -> void:
@@ -64,8 +63,8 @@ func show_tint(color: Color) -> void:
 	tint = color
 
 
-func _on_health_died(hit: HitInfo) -> void:
+func _on_died(hit: HitInfo) -> void:
 	var ragdoll := DeathBody.new(self, death_timeout)
 	get_tree().root.add_child(ragdoll)
-	ragdoll.apply_impulse(hit.hit_direction * death_force, hit.hit_point)
+	ragdoll.apply_impulse(2.0 * hit.hit_force, hit.hit_point)
 	queue_free()

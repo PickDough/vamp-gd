@@ -7,6 +7,7 @@ const FADE_WAIT := 1.2
 const CHOICE_TIMEOUT := 1.0
 const LEVEL_2_EXPERIENCE := 100
 const LEVEL_3_EXPERIENCE := 250
+const SLICE_SKILL_SCENE := "res://skills/slice/slice_skill.tscn"
 
 
 func spec() -> void:
@@ -101,6 +102,8 @@ func _horizontal_distance_to(body: Node3D, point: Vector3) -> float:
 
 func _idle_run() -> Run:
 	var run := await start_run("A")
+	if run.player != null:
+		give_skill(run.player, SLICE_SKILL_SCENE)
 	clear_enemies(run)
 	return run
 

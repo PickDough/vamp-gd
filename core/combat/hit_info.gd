@@ -3,4 +3,6 @@ struct_name HitInfo:
 	var amount: float
 	var is_critical: bool = false
 	var hit_point: Vector3
-	var hit_direction: Vector3
+	var hit_force: Vector3
+	var time_offset: float = -1.0
+	var knockback_duration: float = -1.0

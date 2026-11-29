@@ -1,6 +1,7 @@
 extends SceneSpec
 
 const FLOOR_EPSILON := 0.01
+const SLICE_SKILL_SCENE := "res://skills/slice/slice_skill.tscn"
 
 
 func spec() -> void:
@@ -16,7 +17,7 @@ func spec() -> void:
 					if player == null:
 						return
 					clear_enemies(run)
-					var skill := TreeQuery.find_under(player, SliceSkill) as SliceSkill
+					var skill := give_skill(player, SLICE_SKILL_SCENE) as SliceSkill
 					skill.stats.critical_chance = 0.0
 					var count := int(skill.stats.count)
 					var slice_range: float = skill.stats.target_range
@@ -44,15 +45,17 @@ func spec() -> void:
 
 					var nearest_cut := func() -> bool:
 						return nearest.all(
-							func(enemy: Enemy) -> bool:
-								return health_of(enemy).current < full_health,
+							func(enemy: Variant) -> bool:
+								var living: Object = enemy if is_instance_valid(enemy) else null
+								return living == null or health_of(living as Enemy).current < full_health,
 						)
 					if not await wait_until(nearest_cut, "the %d nearest enemies are cut" % count, _cast_window(skill)):
 						return
 					expect(
 						nearest.map(
-							func(enemy: Enemy) -> float:
-								return health_of(enemy).current,
+							func(enemy: Variant) -> float:
+								var living: Object = enemy if is_instance_valid(enemy) else null
+								return health_of(living as Enemy).current if living != null else 0.0,
 						)
 					).to(all(eq(full_health - damage)))
 					expect(health_of(next).current).to(eq(full_health))
@@ -88,7 +91,7 @@ func spec() -> void:
 					if player == null:
 						return
 					clear_enemies(run)
-					var skill := TreeQuery.find_under(player, SliceSkill) as SliceSkill
+					var skill := give_skill(player, SLICE_SKILL_SCENE) as SliceSkill
 					skill.stats.critical_chance = 1.0
 					var slice_range: float = skill.stats.target_range
 
@@ -121,7 +124,7 @@ func spec() -> void:
 					if player == null:
 						return
 					clear_enemies(run)
-					var skill := TreeQuery.find_under(player, SliceSkill) as SliceSkill
+					var skill := give_skill(player, SLICE_SKILL_SCENE) as SliceSkill
 					skill.stats.critical_chance = 0.0
 					var slice_range: float = skill.stats.target_range
 					var area: float = skill.stats.area
@@ -188,7 +191,7 @@ func spec() -> void:
 					if player == null:
 						return
 					clear_enemies(run)
-					var skill := TreeQuery.find_under(player, SliceSkill) as SliceSkill
+					var skill := give_skill(player, SLICE_SKILL_SCENE) as SliceSkill
 					skill.stats.critical_chance = 0.0
 					var region: RID = run.map.navigation_region.get_rid()
 					var ground := NavigationServer3D.region_get_closest_point(

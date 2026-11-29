@@ -8,8 +8,6 @@ extends Node
 const FLASH_IN_DURATION := 0.05
 const FLASH_OUT_DURATION := 0.15
 
-@export var hit_force: float = 1.0
-@export var knockback_lift: float = 20.0
 @export var knockback_duration: float = 0.15
 
 @onready var _health: Health = $"../Health"
@@ -26,8 +24,16 @@ func _on_damage(info: HitInfo) -> void:
 
 
 func _knockback(info: HitInfo) -> void:
-	var direction := (info.hit_direction + Vector3.UP * knockback_lift).normalized()
-	_body.apply_impulse(Impulse.new(direction * hit_force, knockback_duration))
+	if info.time_offset > 0.0:
+		await get_tree().create_timer(info.time_offset).timeout
+	_body.apply_impulse(
+		Impulse.new(
+			info.hit_force * 0.5,
+			knockback_duration if info.knockback_duration < 0.0 else info.knockback_duration,
+		)
+	)
+	var builder := DeDraw.ArrowBuilder.new(_body.global_position, _body.global_position + info.hit_force * 0.5)
+	DeDraw.arrow(builder, str(_body.get_instance_id()))
 
 
 func _flash() -> void:

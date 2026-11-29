@@ -1,0 +1,37 @@
+[gd_scene load_steps=9 format=3 uid="uid://7d2arybuqvsf"]
+
+[ext_resource type="Script" uid="uid://gw6lu3bh1cgh" path="res://skills/rpg/rpg_skill.gd" id="1_5wpos"]
+[ext_resource type="Resource" uid="uid://ctmnq2lhyni70" path="res://skills/rpg/rpg_stats.tres" id="2_stats"]
+[ext_resource type="Script" uid="uid://xdoksto04ma3" path="res://data/skills/skill_upgrade.gd" id="3_upgrade"]
+
+[sub_resource type="Resource" id="Upgrade_damage_flat"]
+script = ExtResource("3_upgrade")
+additive_value = 4.0
+
+[sub_resource type="Resource" id="Upgrade_area"]
+script = ExtResource("3_upgrade")
+attribute = 2
+multiplicative_value = 1.2
+
+[sub_resource type="Resource" id="Upgrade_cooldown"]
+script = ExtResource("3_upgrade")
+attribute = 3
+multiplicative_value = 0.9
+
+[sub_resource type="Resource" id="Upgrade_count"]
+script = ExtResource("3_upgrade")
+attribute = 6
+additive_value = 1.0
+
+[sub_resource type="Resource" id="Upgrade_speed"]
+script = ExtResource("3_upgrade")
+attribute = 1
+multiplicative_value = 1.15
+
+[node name="RpgSkill" type="Node3D"]
+script = ExtResource("1_5wpos")
+display_name = "RPG"
+stats = ExtResource("2_stats")
+upgrade_pool = Array[ExtResource("3_upgrade")]([SubResource("Upgrade_damage_flat"), SubResource("Upgrade_area"), SubResource("Upgrade_cooldown"), SubResource("Upgrade_count"), SubResource("Upgrade_speed")])
+
+[node name="Cooldown" type="Timer" parent="."]

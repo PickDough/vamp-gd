@@ -1,0 +1,81 @@
+[gd_scene load_steps=11 format=3 uid="uid://bsnysgmmlmok2"]
+
+[ext_resource type="Script" uid="uid://diyxwdtrt5j35" path="res://skills/rpg/rpg_rocket.gd" id="1_xkoit"]
+[ext_resource type="Shader" uid="uid://uvrajl1lkt6m" path="res://skills/rpg/rpg_rocket.gdshader" id="2_66k44"]
+[ext_resource type="Shader" uid="uid://gakuud4mxv73" path="res://skills/rpg/rpg_smoke.gdshader" id="3_smoke"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ckjuo"]
+diffuse_mode = 3
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_66k44"]
+material = SubResource("StandardMaterial3D_ckjuo")
+top_radius = 0.25
+bottom_radius = 0.1
+height = 0.4
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ckjuo"]
+shader = ExtResource("2_66k44")
+shader_parameter/exhaust_speed = 2.0
+shader_parameter/spread = 0.800000038
+shader_parameter/spin_speed_max = 2.0
+shader_parameter/fire_color = Color(1, 0.55, 0.15, 1)
+shader_parameter/smoke_color = Color(0.5, 0.5, 0.5, 0.5)
+shader_parameter/fire_end = 0.400000019
+shader_parameter/fade_in_end = 0.10000000475
+shader_parameter/fade_out_start = 0.4
+shader_parameter/scale_start = 0.70000003325
+shader_parameter/scale_end = 1.750000083125
+shader_parameter/scale_random_min = 0.50000002375
+shader_parameter/scale_random_max = 1.250000059375
+shader_parameter/drag = 2.0
+shader_parameter/rise = 0.5
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_smoke"]
+frequency = 0.02
+fractal_octaves = 2
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_smoke"]
+width = 128
+height = 128
+noise = SubResource("FastNoiseLite_smoke")
+seamless = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_smoke"]
+render_priority = 0
+shader = ExtResource("3_smoke")
+shader_parameter/noise_texture = SubResource("NoiseTexture2D_smoke")
+shader_parameter/noise_scale = 0.5
+shader_parameter/noise_strength = 0.3
+shader_parameter/noise_scroll = 0.3
+shader_parameter/cutoff = 0.35
+shader_parameter/edge_softness = 0.25
+shader_parameter/light_color = Color(1, 0.97, 0.92, 1)
+shader_parameter/shadow_color = Color(0.35, 0.33, 0.42, 1)
+shader_parameter/light_direction = Vector3(-0.4, 0.8, 0.45)
+shader_parameter/toon_softness = 0.04
+shader_parameter/outline_color = Color(0.2758505, 0.07726943, 0.0526565, 1)
+shader_parameter/outline_width = 0.03
+shader_parameter/fire_glow = 2.000000095
+
+[sub_resource type="QuadMesh" id="QuadMesh_in562"]
+material = SubResource("ShaderMaterial_smoke")
+size = Vector2(0.4, 0.4)
+
+[node name="RpgRocket" type="Node3D"]
+script = ExtResource("1_xkoit")
+min_distance_to_target = 0.5
+explosion_force = 2.0
+explosion_lift = 3.0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.3711385e-08, -0.99999994, 0, 0.99999994, -4.3711385e-08, 0, 0, 0)
+mesh = SubResource("CylinderMesh_66k44")
+
+[node name="GPUParticles3D" type="GPUParticles3D" parent="MeshInstance3D"]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.3084703, -1.3483666e-08)
+cast_shadow = 0
+amount = 196
+lifetime = 1.25
+draw_order = 3
+process_material = SubResource("ShaderMaterial_ckjuo")
+draw_pass_1 = SubResource("QuadMesh_in562")

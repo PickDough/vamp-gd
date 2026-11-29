@@ -7,7 +7,7 @@ extends Node
 ## sphere touches the box of `size` centred on `box`.
 
 
-func find_nearest(_origin: Vector3, _radius: float, _count: int) -> Array[Enemy]:
+func find_nearest(_origin: Vector3, _radius: float, _count: int = 1_000_000) -> Array[Enemy]:
 	push_error("%s doesn't implement TargetFinder.find_nearest" % name)
 	return []
 

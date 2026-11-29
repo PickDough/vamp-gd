@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3 uid="uid://d1qlk1g7fv4xm"]
+[gd_scene load_steps=14 format=3 uid="uid://d1qlk1g7fv4xm"]
 
 [ext_resource type="Script" uid="uid://pw7u461ly8xp" path="res://actors/player/player_body.gd" id="1_6krb1"]
 [ext_resource type="PackedScene" uid="uid://bk0ccn0br1xyt" path="res://assets/models/player_mesh.tscn" id="1_qyate"]
@@ -6,7 +6,6 @@
 [ext_resource type="Script" uid="uid://bd046eokvcnu2" path="res://addons/phantom_camera/scripts/phantom_camera_host/phantom_camera_host.gd" id="3_slimw"]
 [ext_resource type="Script" uid="uid://csjccrhj5wnx7" path="res://addons/phantom_camera/scripts/phantom_camera/phantom_camera_3d.gd" id="4_opu4b"]
 [ext_resource type="Script" uid="uid://8umksf8e80fw" path="res://addons/phantom_camera/scripts/resources/tween_resource.gd" id="5_qu1nm"]
-[ext_resource type="PackedScene" uid="uid://cujm2xqu4j158" path="res://skills/slice/slice_skill.tscn" id="6_slice"]
 [ext_resource type="Script" uid="uid://c1g7t8amj4mek" path="res://core/combat/health.gd" id="7_health"]
 [ext_resource type="Script" uid="uid://c8s8w14yl8x1i" path="res://actors/shared/on_hit_effect.gd" id="8_on_hit"]
 [ext_resource type="Script" uid="uid://cp2crypuvncvf" path="res://actors/player/invulnerability.gd" id="9_invulnerability"]
@@ -68,8 +67,6 @@ max_health = 100.0
 
 [node name="OnHitEffect" type="Node" parent="."]
 script = ExtResource("8_on_hit")
-hit_force = 2.0
-knockback_lift = 0.5
 knockback_duration = 0.2
 
 [node name="Invulnerability" type="Timer" parent="."]
@@ -81,8 +78,5 @@ script = ExtResource("9_invulnerability")
 script = ExtResource("10_contact")
 
 [node name="Skills" type="Node3D" parent="."]
-
-[node name="SliceSkill" parent="Skills" instance=ExtResource("6_slice")]
-base_travel_speed = 17.0
 
 [node name="GroundRay" type="RayCast3D" parent="."]

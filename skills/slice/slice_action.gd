@@ -82,7 +82,7 @@ func _hit_once(target: Node3D) -> void:
 	_hit_targets[target] = true
 	var hit := HitInfo.new(_hit.amount, _hit.is_critical)
 	hit.hit_point = _mesh.global_position + global_transform.basis.z
-	hit.hit_direction = (target.global_position - _knock_origin()).normalized() + Vector3.UP
+	hit.hit_force = (target.global_position - _knock_origin()).normalized() + Vector3.UP
 	(target as Damageable).take_hit(hit)
 
 

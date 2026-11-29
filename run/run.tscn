@@ -1,6 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://run/run.gd" id="1_run"]
+[ext_resource type="PackedScene" uid="uid://7d2arybuqvsf" path="res://skills/rpg/rpg_skill.tscn" id="2_skill"]
 
 [node name="Run" type="Node3D"]
 script = ExtResource("1_run")
+default_skill = ExtResource("2_skill")

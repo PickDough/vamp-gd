@@ -63,6 +63,5 @@ func _idle_player() -> PlayerBody:
 	var player := run.player
 	if player == null:
 		return null
-	TreeQuery.find_under(player, SliceSkill).free()
 	clear_enemies(run)
 	return player

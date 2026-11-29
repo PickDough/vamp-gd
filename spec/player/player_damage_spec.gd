@@ -20,7 +20,6 @@ func spec() -> void:
 					var player := run.player
 					if player == null:
 						return
-					TreeQuery.find_under(player, SliceSkill).free()
 					clear_enemies(run)
 					var health := TreeQuery.find_under(player, Health) as Health
 					var timer := TreeQuery.find_under(player, Invulnerability) as Invulnerability

@@ -9,19 +9,19 @@
 
 [node name="EnemyA" type="Node3D"]
 script = ExtResource("2_enemy")
+speed = 1.5
 turn_speed = 0.8
 model_scene = ExtResource("1_uc2b4")
 model_transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0)
 ragdoll_shape = ExtResource("4_sasvt")
 ragdoll_shape_scale = 2.0
-death_force = 5.0
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("3_health")
 
 [node name="OnHitEffect" type="Node" parent="."]
 script = ExtResource("4_2neib")
-hit_force = 0.25
 
 [node name="OnDeathDrop" type="Node" parent="."]
 script = ExtResource("6_p1spf")
+experience = 1

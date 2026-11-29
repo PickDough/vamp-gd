@@ -7,9 +7,9 @@
 
 [sub_resource type="Resource" id="Resource_cxe0a"]
 script = ExtResource("2_pa70i")
-radius_around_player = 60.0
-amount_per_tick = 100.0
-max_enemies = 300
+radius_around_player = 120.0
+amount_per_tick = 20.0
+max_enemies = 100
 enemy_scenes = Array[PackedScene]([ExtResource("3_n2bww")])
 
 [node name="EnemySpawner" type="Node3D"]

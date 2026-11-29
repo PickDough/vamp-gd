@@ -17,7 +17,6 @@ func spec() -> void:
 					var player: PlayerBody = run.player
 					if player == null:
 						return
-					TreeQuery.find_under(player, SliceSkill).free()
 					var region: RID = run.map.navigation_region.get_rid()
 					var ground := NavigationServer3D.region_get_closest_point(
 						region,

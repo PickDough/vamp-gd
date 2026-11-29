@@ -11,6 +11,8 @@ extends GSpec
 ##
 ## spawn_enemy() registers the enemy with the run's hive. A chasing enemy walks toward the player; any other stands
 ## still but still falls and takes knockback.
+##
+## start_run() starts the player without skills, whatever the run's default skill is; give_skill() adds one.
 
 const MAIN_SCENE := "res://main.tscn"
 const ENEMY_A_SCENE := "res://actors/enemies/enemy_a.tscn"
@@ -50,9 +52,16 @@ func start_scene(path: String) -> Node:
 func start_run(letter: String) -> Run:
 	var run := DI.instantiate(Run) as Run
 	run.letter = letter
+	run.default_skill = null
 	await _change_scene(run)
 	await wait_for_player(run)
 	return run
+
+
+func give_skill(player: PlayerBody, scene_path: String) -> Skill:
+	var skill := (load(scene_path) as PackedScene).instantiate() as Skill
+	player.add_skill(skill)
+	return skill
 
 
 func wait_for_player(run: Run) -> PlayerBody:

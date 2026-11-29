@@ -17,7 +17,6 @@ func spec() -> void:
 					var player: PlayerBody = run.player
 					if player == null:
 						return
-					TreeQuery.find_under(player, SliceSkill).free()
 					clear_enemies(run)
 					var enemy := _spawn_on_floor_away_from(run, player)
 					var start := enemy.global_position
@@ -49,7 +48,6 @@ func spec() -> void:
 					var player: PlayerBody = run.player
 					if player == null:
 						return
-					TreeQuery.find_under(player, SliceSkill).free()
 					clear_enemies(run)
 					var hit_enemy := _spawn_on_floor_away_from(run, player)
 					var other_enemy := _spawn_on_floor_away_from(run, player, Vector3.LEFT)
@@ -90,5 +88,5 @@ func _spawn_on_floor_away_from(run: Run, player: PlayerBody, side: Vector3 = Vec
 func _hit_along(direction: Vector3) -> HitInfo:
 	var hit := HitInfo.new()
 	hit.amount = HIT_AMOUNT
-	hit.hit_direction = direction
+	hit.hit_force = direction + Vector3.UP
 	return hit

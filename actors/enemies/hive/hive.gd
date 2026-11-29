@@ -115,7 +115,7 @@ func tint(slot: int, color: Color) -> void:
 	_states[slot].tint = color
 
 
-func find_nearest(origin: Vector3, radius: float, max_count: int) -> Array[Enemy]:
+func find_nearest(origin: Vector3, radius: float, max_count: int = 1_000_000) -> Array[Enemy]:
 	_refresh_grid()
 	_grid.candidates(origin, radius, _candidates)
 	var in_range := PackedVector2Array()
