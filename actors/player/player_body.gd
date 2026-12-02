@@ -10,8 +10,13 @@ uses Damageable, HitReactive
 ## died. add_experience() adds to its own copy of player_attributes (one per run) and emits level_up with each level
 ## reached, in order. `skills` lists the skills under its Skills node, collected when it enters the tree and before
 ## it registers with DI, so whoever waits for it there finds them (a skill leaves the list when it leaves the tree);
-## add_skill() puts another one there and emits skill_added. With accepts_input off it ignores walking and jumping
-## input (its owner turns it off while menus that use the same keys are open).
+## add_skill() puts another one there and emits skill_added. With accepts_input off it ignores walking, jumping and
+## sliding input (its owner turns it off while menus that use the same keys are open).
+##
+## The slide action starts a PlayerSlide (its Slide node) in the walking direction while on the floor: for as long
+## as it lasts the body moves along the slide's direction at the slide's speed (walking input steers it) and faces
+## it. is_sliding is what the AnimationTree's Slide state follows. Jumping from the floor cancels a slide. In the air
+## it can jump player_attributes.extra_jumps_count more times before landing again, and emits air_jumped for each.
 ##
 ## Knockback comes from BodyPhysics.consume_impulse() and is added to the velocity only around move_and_slide(), so
 ## the push lasts exactly as long as the impulse instead of carrying over into the next frame's walking velocity.
@@ -24,6 +29,7 @@ signal experience_gained(experience: int)
 signal gold_gained(gold: int)
 signal level_up(level: int)
 signal skill_added(skill: Skill)
+signal air_jumped
 
 const DIRECTION_EPSILON := 0.001
 const ANGLE_EPSILON := 1e-5
@@ -39,6 +45,9 @@ var accepts_input: bool = true
 var is_close_to_floor: bool:  # lint-ignore: private-member
 	get:
 		return _ground_ray.is_colliding()
+var is_sliding: bool:  # lint-ignore: private-member
+	get:
+		return _slide.is_active
 var current_health: float:
 	get:
 		return _health.current
@@ -54,12 +63,14 @@ var _is_invulnerable: bool:
 
 var _physics := BodyPhysics.new()
 var _last_floor_height: float = NAN
+var _air_jumps_left: int = 0
 
 @onready var _model: PlayerModel = $Mesh
 @onready var _ground_ray: RayCast3D = $GroundRay
 @onready var _invulnerability: Invulnerability = $Invulnerability
 @onready var _contact_damage: ContactDamage = $ContactDamage
 @onready var _skills_root: Node3D = $Skills
+@onready var _slide: PlayerSlide = $Slide
 
 
 func _enter_tree() -> void:
@@ -83,9 +94,11 @@ func _physics_process(delta: float) -> void:
 		return
 
 	var intent := _read_intent()
+	_act_on(intent, delta)
 	velocity = _next_velocity(intent, delta)
-	if intent.direction.length() > DIRECTION_EPSILON:
-		_turn_toward(global_transform.basis * intent.direction, delta)
+	var facing := _slide.direction if is_sliding else intent.direction
+	if facing.length() > DIRECTION_EPSILON:
+		_turn_toward(global_transform.basis * facing, delta)
 
 	var push := _physics.consume_impulse(delta, mass)
 	velocity += push
@@ -133,18 +146,43 @@ func _read_intent() -> PlayerIntent:
 	var intent := PlayerIntent.new()
 	if not accepts_input:
 		return intent
-	intent.jump = Input.is_action_just_pressed("ui_accept") and is_on_floor()
+	intent.jump = Input.is_action_just_pressed("ui_accept")
+	intent.slide = Input.is_action_just_pressed("slide") and is_on_floor() and not intent.jump
 	var input_direction := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	intent.direction = (transform.basis * Vector3(input_direction.x, 0.0, input_direction.y)).normalized()
 	return intent
+
+
+func _act_on(intent: PlayerIntent, delta: float) -> void:
+	if is_on_floor():
+		_air_jumps_left = player_attributes.extra_jumps_count
+	if intent.jump:
+		_jump()
+	if intent.slide:
+		_slide.try_start(intent.direction)
+	elif is_sliding:
+		_slide.steer(intent.direction, delta)
+
+
+func _jump() -> void:
+	if is_on_floor():
+		_slide.cancel()
+	elif _air_jumps_left > 0:
+		_air_jumps_left -= 1
+		air_jumped.emit()
+	else:
+		return
+
+	velocity.y = player_attributes.jump_velocity
 
 
 func _next_velocity(intent: PlayerIntent, delta: float) -> Vector3:
 	var next := velocity
 	if not is_on_floor():
 		next += get_gravity() * gravity_scale * delta
-	if intent.jump:
-		next.y = player_attributes.jump_velocity
+	if is_sliding:
+		var slide_velocity := _slide.direction * player_attributes.speed * _slide.speed_multiplier
+		return Vector3(slide_velocity.x, next.y, slide_velocity.z)
 	var walking := intent.direction.length() > DIRECTION_EPSILON
 	next.x = intent.direction.x * player_attributes.speed if walking \
 			else move_toward(velocity.x, 0.0, player_attributes.speed)

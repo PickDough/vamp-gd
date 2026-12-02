@@ -1,11 +1,19 @@
-[gd_scene load_steps=20 format=3 uid="uid://bk0ccn0br1xyt"]
+[gd_scene load_steps=40 format=3 uid="uid://bk0ccn0br1xyt"]
 
 [ext_resource type="PackedScene" uid="uid://cpoy2t7wrlgp8" path="res://assets/blender/dude.blend" id="1_uur0h"]
 [ext_resource type="Material" path="res://actors/player/materials/body.tres" id="2_body"]
 [ext_resource type="Material" path="res://actors/player/materials/limbs.tres" id="3_limbs"]
 [ext_resource type="Material" path="res://actors/player/materials/hands.tres" id="4_hands"]
 [ext_resource type="Material" path="res://actors/player/materials/head.tres" id="5_head"]
-[ext_resource type="Script" path="res://actors/player/player_model.gd" id="6_model"]
+[ext_resource type="Script" uid="uid://chbsyshufa44y" path="res://actors/player/player_model.gd" id="6_model"]
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_double_jump"]
+animation = &"DoubleJump"
+use_custom_timeline = true
+timeline_length = 0.65
+stretch_time_scale = true
+start_offset = 0.0
+loop_mode = 0
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_w6vbd"]
 animation = &"Fall_001"
@@ -47,6 +55,30 @@ stretch_time_scale = true
 start_offset = 0.0
 loop_mode = 1
 
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_slide_end"]
+animation = &"Slide_End"
+use_custom_timeline = true
+timeline_length = 0.4
+stretch_time_scale = true
+start_offset = 0.0
+loop_mode = 0
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_slide_loop"]
+animation = &"Slide_Loop"
+use_custom_timeline = true
+timeline_length = 0.5
+stretch_time_scale = true
+start_offset = 0.0
+loop_mode = 1
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_slide_start"]
+animation = &"Slide_Start"
+use_custom_timeline = true
+timeline_length = 0.3
+stretch_time_scale = true
+start_offset = 0.0
+loop_mode = 0
+
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_w6vbd"]
 advance_mode = 2
 
@@ -64,7 +96,7 @@ advance_expression = "(get_parent().velocity * Vector3(1.0, 0.0, 1.0)).length() 
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_bemwy"]
 xfade_time = 0.1
 advance_mode = 2
-advance_expression = "get_parent().velocity > 0.1"
+advance_expression = "get_parent().velocity.y > 0.1"
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_fkb48"]
 xfade_time = 0.1
@@ -72,6 +104,7 @@ advance_mode = 2
 advance_expression = "get_parent().velocity.y > 0.1"
 
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_aehsj"]
+xfade_time = 0.2
 switch_mode = 2
 advance_mode = 2
 
@@ -85,7 +118,78 @@ xfade_time = 0.2
 switch_mode = 2
 advance_mode = 2
 
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_run_slide"]
+xfade_time = 0.15
+advance_mode = 2
+advance_expression = "get_parent().is_sliding"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_slide_start_loop"]
+xfade_time = 0.05
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_slide_start_end"]
+xfade_time = 0.1
+advance_mode = 2
+advance_expression = "not get_parent().is_sliding and get_parent().velocity.y < 0.1"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_slide_loop_end"]
+xfade_time = 0.1
+advance_mode = 2
+advance_expression = "not get_parent().is_sliding and get_parent().velocity.y < 0.1"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_slide_run"]
+xfade_time = 0.15
+switch_mode = 2
+advance_mode = 2
+advance_expression = "(get_parent().velocity * Vector3(1.0, 0.0, 1.0)).length() > 0.01"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_slide_idle"]
+xfade_time = 0.2
+switch_mode = 2
+advance_mode = 2
+advance_expression = "(get_parent().velocity * Vector3(1.0, 0.0, 1.0)).length() < 0.01"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_slide_start_jump"]
+xfade_time = 0.1
+advance_mode = 2
+advance_expression = "get_parent().velocity.y > 0.1"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_slide_loop_jump"]
+xfade_time = 0.1
+advance_mode = 2
+advance_expression = "get_parent().velocity.y > 0.1"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_slide_end_jump"]
+xfade_time = 0.1
+advance_mode = 2
+advance_expression = "get_parent().velocity.y > 0.1"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_idle_dj"]
+xfade_time = 0.08
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_run_dj"]
+xfade_time = 0.08
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_jump_dj"]
+xfade_time = 0.08
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_fall_dj"]
+xfade_time = 0.08
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_dj_fall"]
+xfade_time = 0.1
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_dj_land"]
+xfade_time = 0.1
+advance_mode = 2
+advance_expression = "get_parent().is_close_to_floor and get_parent().velocity.y < 0.0"
+
 [sub_resource type="AnimationNodeStateMachine" id="AnimationNodeStateMachine_hedxl"]
+states/DoubleJump/node = SubResource("AnimationNodeAnimation_double_jump")
+states/DoubleJump/position = Vector2(1000, 120)
 states/Fall_001/node = SubResource("AnimationNodeAnimation_w6vbd")
 states/Fall_001/position = Vector2(920.36, 246.63501)
 states/Idle/node = SubResource("AnimationNodeAnimation_uur0h")
@@ -96,87 +200,95 @@ states/Landing_001/node = SubResource("AnimationNodeAnimation_4idja")
 states/Landing_001/position = Vector2(720.36, 298.635)
 states/Running/node = SubResource("AnimationNodeAnimation_pmvpx")
 states/Running/position = Vector2(543, 259.5)
-transitions = ["Start", "Idle", SubResource("AnimationNodeStateMachineTransition_w6vbd"), "Idle", "Running", SubResource("AnimationNodeStateMachineTransition_xro2f"), "Running", "Idle", SubResource("AnimationNodeStateMachineTransition_4idja"), "Idle", "Jump_001", SubResource("AnimationNodeStateMachineTransition_bemwy"), "Running", "Jump_001", SubResource("AnimationNodeStateMachineTransition_fkb48"), "Jump_001", "Fall_001", SubResource("AnimationNodeStateMachineTransition_aehsj"), "Fall_001", "Landing_001", SubResource("AnimationNodeStateMachineTransition_b3li2"), "Landing_001", "Running", SubResource("AnimationNodeStateMachineTransition_2egim")]
-graph_offset = Vector2(363.04962, 140.30252)
+states/Slide_End/node = SubResource("AnimationNodeAnimation_slide_end")
+states/Slide_End/position = Vector2(692, 575)
+states/Slide_Loop/node = SubResource("AnimationNodeAnimation_slide_loop")
+states/Slide_Loop/position = Vector2(378.5, 560)
+states/Slide_Start/node = SubResource("AnimationNodeAnimation_slide_start")
+states/Slide_Start/position = Vector2(378.5, 420)
+transitions = ["Start", "Idle", SubResource("AnimationNodeStateMachineTransition_w6vbd"), "Idle", "Running", SubResource("AnimationNodeStateMachineTransition_xro2f"), "Running", "Idle", SubResource("AnimationNodeStateMachineTransition_4idja"), "Idle", "Jump_001", SubResource("AnimationNodeStateMachineTransition_bemwy"), "Running", "Jump_001", SubResource("AnimationNodeStateMachineTransition_fkb48"), "Jump_001", "Fall_001", SubResource("AnimationNodeStateMachineTransition_aehsj"), "Fall_001", "Landing_001", SubResource("AnimationNodeStateMachineTransition_b3li2"), "Landing_001", "Running", SubResource("AnimationNodeStateMachineTransition_2egim"), "Running", "Slide_Start", SubResource("AnimationNodeStateMachineTransition_run_slide"), "Slide_Start", "Slide_Loop", SubResource("AnimationNodeStateMachineTransition_slide_start_loop"), "Slide_Start", "Slide_End", SubResource("AnimationNodeStateMachineTransition_slide_start_end"), "Slide_Loop", "Slide_End", SubResource("AnimationNodeStateMachineTransition_slide_loop_end"), "Slide_End", "Running", SubResource("AnimationNodeStateMachineTransition_slide_run"), "Slide_End", "Idle", SubResource("AnimationNodeStateMachineTransition_slide_idle"), "Slide_Start", "Jump_001", SubResource("AnimationNodeStateMachineTransition_slide_start_jump"), "Slide_Loop", "Jump_001", SubResource("AnimationNodeStateMachineTransition_slide_loop_jump"), "Slide_End", "Jump_001", SubResource("AnimationNodeStateMachineTransition_slide_end_jump"), "Idle", "DoubleJump", SubResource("AnimationNodeStateMachineTransition_idle_dj"), "Running", "DoubleJump", SubResource("AnimationNodeStateMachineTransition_run_dj"), "Jump_001", "DoubleJump", SubResource("AnimationNodeStateMachineTransition_jump_dj"), "Fall_001", "DoubleJump", SubResource("AnimationNodeStateMachineTransition_fall_dj"), "DoubleJump", "Fall_001", SubResource("AnimationNodeStateMachineTransition_dj_fall"), "DoubleJump", "Landing_001", SubResource("AnimationNodeStateMachineTransition_dj_land")]
+graph_offset = Vector2(472.63898, 217.55252)
 
 [node name="PlayerMesh" instance=ExtResource("1_uur0h")]
 script = ExtResource("6_model")
 
 [node name="Skeleton3D" parent="Armature" index="0"]
 bones/0/position = Vector3(2.9103145e-11, 0.88749397, 0.053594247)
-bones/0/rotation = Quaternion(-0.13014483, 0.08697477, 0.012357756, 0.9875956)
-bones/1/rotation = Quaternion(0.014585464, 0.057768475, -0.6795493, 0.73120636)
+bones/0/rotation = Quaternion(-0.12719882, -0.21061912, -0.026897084, 0.9688843)
+bones/1/rotation = Quaternion(0.09705605, -0.030331342, -0.69600564, 0.71079975)
 bones/2/rotation = Quaternion(-0.101126954, -0.016670896, -0.7183046, 0.6881381)
 bones/3/rotation = Quaternion(0.1218213, -0.0017237142, -0.035872716, 0.9919021)
-bones/4/rotation = Quaternion(0.061258342, -0.008144188, 0.68881446, 0.7222989)
+bones/4/rotation = Quaternion(0.005054132, -0.06775627, 0.67567354, 0.73406315)
 bones/5/rotation = Quaternion(-0.101126954, 0.016670886, 0.7183045, 0.6881382)
-bones/6/rotation = Quaternion(0.12182134, 0.0017237385, 0.035872724, 0.9919021)
+bones/6/rotation = Quaternion(0.12182134, 0.0017237422, 0.035872716, 0.9919021)
 bones/7/rotation = Quaternion(0.13072719, -4.896649e-11, -0.0008928155, 0.99141806)
-bones/8/rotation = Quaternion(0.00021694833, 0.038195897, 0.0048142215, 0.9992587)
+bones/8/rotation = Quaternion(0.0013051305, -0.08800315, 0.0048032, 0.99610776)
 bones/9/rotation = Quaternion(0.9956049, -0.00031958116, -0.003399853, -0.093591005)
-bones/11/rotation = Quaternion(-0.352716, 0.11714783, 0.012087187, 0.92828965)
-bones/12/rotation = Quaternion(-0.077296205, -0.002424443, -0.10188011, 0.9917862)
-bones/15/rotation = Quaternion(-0.36593053, 0.07391515, -0.12386381, 0.9193961)
-bones/15/scale = Vector3(1.0000001, 0.99999994, 1)
-bones/16/rotation = Quaternion(-0.07729622, 0.0024244343, 0.10188011, 0.9917862)
-bones/16/scale = Vector3(0.99999994, 1, 0.9999999)
+bones/11/rotation = Quaternion(-0.3646163, -0.20253198, 0.19682656, 0.8872965)
+bones/11/scale = Vector3(1.0000001, 1, 1.0000001)
+bones/12/rotation = Quaternion(-0.07729624, -0.0024244427, -0.10188011, 0.9917862)
+bones/12/scale = Vector3(0.9999999, 1, 0.99999994)
+bones/15/rotation = Quaternion(-0.33543697, -0.23490092, 0.058842234, 0.9104072)
+bones/15/scale = Vector3(1, 1, 1.0000001)
+bones/16/rotation = Quaternion(-0.077296205, 0.0024244464, 0.10188013, 0.99178624)
+bones/16/scale = Vector3(0.99999994, 0.99999994, 0.9999999)
 
 [node name="Hand_L" parent="Armature/Skeleton3D" index="0"]
-transform = Transform3D(-0.917249, 0.050578192, 0.39508948, 0.07089416, -0.95533705, 0.28688908, 0.3919538, 0.29115832, 0.8726964, 0.5660869, 0.45083964, -0.09482555)
+transform = Transform3D(-0.8994421, -0.18527864, -0.3958226, 0.07123105, -0.9557279, 0.28550094, -0.4311958, 0.22859672, 0.87281924, 0.47854203, 0.4505242, 0.37689227)
 
 [node name="HandL" parent="Armature/Skeleton3D/Hand_L" index="0"]
 material_override = ExtResource("4_hands")
 
 [node name="Arm_L" parent="Armature/Skeleton3D" index="1"]
-transform = Transform3D(-0.91610885, 0.019175308, 0.40047026, -0.0003619995, -0.99889475, 0.047000982, 0.40092885, 0.042913094, 0.9151034, 0.5548643, 1.0354586, -0.11994113)
+transform = Transform3D(-0.90541625, -0.019307159, -0.4240854, -3.673695e-05, -0.99896175, 0.045557752, -0.42452466, 0.041264378, 0.90447533, 0.48984188, 1.0351824, 0.35274166)
 
 [node name="ArmL" parent="Armature/Skeleton3D/Arm_L" index="0"]
 material_override = ExtResource("3_limbs")
 
 [node name="Hand_R" parent="Armature/Skeleton3D" index="2"]
-transform = Transform3D(-0.99374294, 0.092530124, 0.06255667, -0.07089424, -0.95533735, 0.2868891, 0.086308576, 0.28065905, 0.95591927, -0.56557655, 0.45083946, 0.18839492)
+transform = Transform3D(-0.7725397, -0.1290392, -0.6217166, -0.0702284, -0.9557617, 0.28563643, -0.631071, 0.26432756, 0.72930133, -0.5037351, 0.45111305, -0.2471818)
 
 [node name="HandL_001" parent="Armature/Skeleton3D/Hand_R" index="0"]
 material_override = ExtResource("4_hands")
 
 [node name="Arm_R" parent="Armature/Skeleton3D" index="3"]
-transform = Transform3D(-0.99696463, 0.0032987557, 0.07778545, 0.00036196783, -0.99889505, 0.047000848, 0.077854514, 0.046886377, 0.99586165, -0.5675072, 1.0354583, 0.16095392)
+transform = Transform3D(-0.76897776, -0.03000573, -0.6385709, 0.0010408666, -0.9989555, 0.045686297, -0.6392746, 0.034467094, 0.7682056, -0.48617378, 1.0357673, -0.26735422)
 
 [node name="ArnR" parent="Armature/Skeleton3D/Arm_R" index="0"]
 material_override = ExtResource("3_limbs")
 
 [node name="Torso_002" parent="Armature/Skeleton3D" index="4"]
-transform = Transform3D(0.96834767, -0.009316826, 0.24943106, 0.009637865, 0.9999534, -6.580882e-05, -0.24941887, 0.0024676663, 0.9683925, -0.005504168, 1.1459424, 0.02377176)
+transform = Transform3D(0.82280564, -0.009961934, -0.56823564, 0.008780279, 0.9999496, -0.0048165917, 0.56825507, -0.0010261631, 0.82285166, 0.012319743, 1.1459861, 0.026293775)
 
 [node name="Head" parent="Armature/Skeleton3D/Torso_002" index="0"]
 material_override = ExtResource("5_head")
 
 [node name="Leg2_L" parent="Armature/Skeleton3D" index="5"]
-transform = Transform3D(-0.02006253, 0.0033263117, 0.99979293, 0.063640356, -0.99796194, 0.0045970976, 0.99776524, 0.06371986, 0.019807681, 0.26579058, -0.8306485, -0.029901326)
+transform = Transform3D(0.12319221, 0.012746841, 0.9923, 0.062247645, -0.9980475, 0.005093187, 0.9904241, 0.061141476, -0.1237401, 0.2145535, -0.83054984, 0.031402066)
 
 [node name="FootL" parent="Armature/Skeleton3D/Leg2_L" index="0"]
 material_override = ExtResource("2_body")
 
 [node name="Leg_L" parent="Armature/Skeleton3D" index="6"]
-transform = Transform3D(-0.008033797, 0.16104916, 0.98691356, -0.13967997, -0.97745013, 0.15836766, 0.9901584, -0.13657854, 0.030345544, 0.14625204, -0.10513741, 0.07147391)
+transform = Transform3D(0.13407075, 0.1401129, 0.98101556, -0.14105561, -0.9771755, 0.1588423, 0.9808772, -0.15967189, -0.111242115, 0.1105549, -0.10524247, 0.14991832)
 
 [node name="LegL" parent="Armature/Skeleton3D/Leg_L" index="0"]
 material_override = ExtResource("3_limbs")
 
 [node name="Leg2_R" parent="Armature/Skeleton3D" index="7"]
-transform = Transform3D(0.059495553, -0.008392379, -0.9981931, -0.063640356, -0.99796206, 0.0045972466, -0.9961921, 0.06325249, -0.059905786, -0.2413157, -0.8306485, 0.011927262)
+transform = Transform3D(-0.060739927, -0.0004053414, -0.9981524, -0.062219445, -0.9980534, 0.004191026, -0.9962077, 0.062359575, 0.060591742, -0.26935846, -0.83056843, -0.06252587)
 
 [node name="FootR" parent="Armature/Skeleton3D/Leg2_R" index="0"]
 material_override = ExtResource("2_body")
 
 [node name="Leg_R" parent="Armature/Skeleton3D" index="8"]
-transform = Transform3D(0.07088, -0.14965567, -0.98619425, 0.13967998, -0.97745013, 0.15836784, -0.98765117, -0.1489746, -0.04837539, -0.13023396, -0.10513741, 0.12250343)
+transform = Transform3D(-0.048475623, -0.16617647, -0.98490274, 0.14109434, -0.9773143, 0.15795118, -0.9888039, -0.13130692, 0.070817664, -0.14601417, -0.10515809, 0.034936506)
 
 [node name="LegR" parent="Armature/Skeleton3D/Leg_R" index="0"]
 material_override = ExtResource("3_limbs")
 
 [node name="Torso_003" parent="Armature/Skeleton3D" index="9"]
-transform = Transform3D(0.9833911, 0.01355505, -0.1809913, -2.363231e-08, -0.9972071, -0.07468346, -0.18149927, 0.07344349, -0.9806388, -0.0055041695, 1.0004869, 0.023771765)
+transform = Transform3D(0.91255176, -0.030224554, 0.40784043, -0.0003000769, -0.9973143, -0.07323745, 0.40896124, 0.06671098, -0.9101046, 0.012366166, 1.0005307, 0.026083466)
 
 [node name="Torso" parent="Armature/Skeleton3D/Torso_003" index="0"]
 material_override = ExtResource("2_body")

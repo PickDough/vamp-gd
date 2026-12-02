@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3 uid="uid://d1qlk1g7fv4xm"]
+[gd_scene load_steps=15 format=3 uid="uid://d1qlk1g7fv4xm"]
 
 [ext_resource type="Script" uid="uid://pw7u461ly8xp" path="res://actors/player/player_body.gd" id="1_6krb1"]
 [ext_resource type="PackedScene" uid="uid://bk0ccn0br1xyt" path="res://assets/models/player_mesh.tscn" id="1_qyate"]
@@ -10,9 +10,12 @@
 [ext_resource type="Script" uid="uid://c8s8w14yl8x1i" path="res://actors/shared/on_hit_effect.gd" id="8_on_hit"]
 [ext_resource type="Script" uid="uid://cp2crypuvncvf" path="res://actors/player/invulnerability.gd" id="9_invulnerability"]
 [ext_resource type="Script" uid="uid://c2y57qd7vgrv2" path="res://actors/player/contact_damage.gd" id="10_contact"]
+[ext_resource type="Script" uid="uid://ddp8ugakvje3s" path="res://actors/player/player_slide.gd" id="11_slide"]
 
 [sub_resource type="Resource" id="Resource_8ifib"]
 script = ExtResource("2_fp1l2")
+jump_velocity = 7.5
+extra_jumps_count = 1
 metadata/_custom_type_script = "uid://d3oevuo0eixaj"
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_vse7m"]
@@ -60,6 +63,8 @@ follow_damping = true
 follow_damping_value = Vector3(0.5, 0.5, 0.5)
 follow_distance = 8.0
 spring_length = 8.0
+align_transform_with_view = Callable()
+align_position_with_view = Callable()
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("7_health")
@@ -80,3 +85,10 @@ script = ExtResource("10_contact")
 [node name="Skills" type="Node3D" parent="."]
 
 [node name="GroundRay" type="RayCast3D" parent="."]
+
+[node name="Slide" type="Node" parent="."]
+script = ExtResource("11_slide")
+peak_speed_multiplier = 1.5
+duration = 1.0
+cooldown = 0.5
+steer_speed = 1.0

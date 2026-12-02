@@ -3,13 +3,16 @@ extends Node3D
 
 ## The player's imported model and how it looks: a hit flash, a blink after each hit (it subscribes to its
 ## PlayerBody's damaged and died signals; keep blink_duration in step with the body's Invulnerability), and the
-## bounds its outline pass needs.
+## bounds its outline pass needs. Every other animation state follows the body through the AnimationTree's advance
+## expressions; an air jump is an event rather than a state of the body, so on air_jumped it travels to DoubleJump
+## itself, restarting it when another air jump comes while it plays.
 ## The flash is an unshaded overlay on every mesh, so it works whatever materials the model has; its opacity follows
 ## how far the tint is from white. Each mesh hands its bounds to the outline pass of its material
 ## (assets/shaders/outline.gdshader), which grows the hull from the mesh's center.
 
 const MAX_FLASH_OPACITY := 0.7
 const BLINK_PERIOD := 0.15
+const DOUBLE_JUMP_STATE := &"DoubleJump"
 
 @export var blink_duration: float = 1.5
 
@@ -17,11 +20,13 @@ var _flash_material := StandardMaterial3D.new()
 var _blink_time_left: float = 0.0
 
 @onready var _body: PlayerBody = $".."
+@onready var _animation_tree: AnimationTree = $AnimationTree
 
 
 func _ready() -> void:
 	_body.damaged.connect(_on_body_damaged)
 	_body.died.connect(_on_body_died)
+	_body.air_jumped.connect(_on_body_air_jumped)
 	_flash_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_flash_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	show_tint(Color.WHITE)
@@ -52,3 +57,11 @@ func _on_body_damaged(_hit: HitInfo) -> void:
 func _on_body_died() -> void:
 	_blink_time_left = 0.0
 	visible = true
+
+
+func _on_body_air_jumped() -> void:
+	var playback: AnimationNodeStateMachinePlayback = _animation_tree.get(&"parameters/playback")
+	if playback.get_current_node() == DOUBLE_JUMP_STATE:
+		playback.start(DOUBLE_JUMP_STATE)
+	else:
+		playback.travel(DOUBLE_JUMP_STATE)
