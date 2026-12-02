@@ -9,8 +9,9 @@ extends Node3D
 ##
 ## The explosion hits every target within stats.area of it and pushes each one away and up by explosion_force and
 ## explosion_lift, strongest at the centre and nothing at the edge. The push reaches a target after its distance divided
-## by explosion_spread_speed, like a shock wave. Targets aren't physics bodies, so it asks the TargetFinder (from DI)
-## instead of using an Area3D. Build one with create().
+## by the spread speed, explosion_spread_speed times stats.speed, like a shock wave; the RpgExplosion it leaves behind
+## travels at the same speed. Targets aren't physics bodies, so it asks the TargetFinder (from DI) instead of using an
+## Area3D. Build one with create().
 
 @export_group("Launch")
 @export var launch_speed: float = 12.0
@@ -86,7 +87,19 @@ func _explode() -> void:
 	set_physics_process(false)
 	for target in _target_finder.find_nearest(global_position, _stats.area):
 		_hit_target(target)
+	_spawn_explosion()
 	queue_free()
+
+
+func _spawn_explosion() -> void:
+	var explosion := RpgExplosion.create(_stats.area, _spread_speed())
+	explosion.top_level = true
+	explosion.position = global_position
+	get_parent().add_child(explosion)
+
+
+func _spread_speed() -> float:
+	return explosion_spread_speed * _stats.speed
 
 
 func _hit_target(target: Node3D) -> void:
@@ -97,7 +110,7 @@ func _hit_target(target: Node3D) -> void:
 	hit.hit_point = target.global_position
 	hit.hit_force = push
 	hit.knockback_duration = 0.25
-	hit.time_offset = (target.global_position - global_position).length() / explosion_spread_speed
+	hit.time_offset = (target.global_position - global_position).length() / _spread_speed()
 	(target as Damageable).take_hit(hit)
 
 

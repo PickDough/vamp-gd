@@ -1,8 +1,8 @@
 [gd_scene load_steps=11 format=3 uid="uid://bsnysgmmlmok2"]
 
-[ext_resource type="Script" uid="uid://diyxwdtrt5j35" path="res://skills/rpg/rpg_rocket.gd" id="1_xkoit"]
-[ext_resource type="Shader" uid="uid://uvrajl1lkt6m" path="res://skills/rpg/rpg_rocket.gdshader" id="2_66k44"]
-[ext_resource type="Shader" uid="uid://gakuud4mxv73" path="res://skills/rpg/rpg_smoke.gdshader" id="3_smoke"]
+[ext_resource type="Script" uid="uid://diyxwdtrt5j35" path="res://skills/rpg/rocket/rpg_rocket.gd" id="1_xkoit"]
+[ext_resource type="Shader" uid="uid://uvrajl1lkt6m" path="res://skills/rpg/rocket/rpg_rocket.gdshader" id="2_66k44"]
+[ext_resource type="Shader" uid="uid://gakuud4mxv73" path="res://skills/rpg/rocket/rpg_smoke.gdshader" id="3_smoke"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ckjuo"]
 diffuse_mode = 3
@@ -64,8 +64,9 @@ size = Vector2(0.4, 0.4)
 [node name="RpgRocket" type="Node3D"]
 script = ExtResource("1_xkoit")
 min_distance_to_target = 0.5
-explosion_force = 2.0
-explosion_lift = 3.0
+explosion_force = 1.5
+explosion_lift = 2.0
+explosion_spread_speed = 10.0
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, -4.3711385e-08, -0.99999994, 0, 0.99999994, -4.3711385e-08, 0, 0, 0)
