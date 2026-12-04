@@ -1,0 +1,61 @@
+{
+  "name": "vscode-gdshader-preview",
+  "displayName": "GDShader Preview",
+  "description": "Live preview of Godot/Redot .gdshader files (canvas_item and spatial) in a WebGL2 side panel.",
+  "publisher": "local",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Visualization",
+    "Programming Languages"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "commands": [
+      {
+        "command": "gdshaderPreview.openToSide",
+        "title": "GDShader: Open Preview to the Side",
+        "icon": "$(open-preview)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "gdshaderPreview.openToSide",
+          "when": "resourceExtname == .gdshader",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "gdshaderPreview.openToSide",
+          "when": "resourceExtname == .gdshader"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "gdshaderPreview.openToSide",
+          "when": "resourceExtname == .gdshader"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs && tsc --noEmit -p .",
+    "test": "node scripts/build.mjs && node --test test/",
+    "validate:webgl": "node scripts/build.mjs && node scripts/webgl-validate.mjs",
+    "package": "node scripts/build.mjs && vsce package --allow-missing-repository --out vscode-gdshader-preview.vsix"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "1.80.0",
+    "@vscode/vsce": "^3.0.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.9.0"
+  }
+}
