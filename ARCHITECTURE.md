@@ -212,7 +212,7 @@ Each feature folder keeps its scene and main script at the top and splits the re
 | `world/map/floor/` | `checker.gdshader` and `checker_floor.tres`: the checkered letter |
 | `world/map/void/` | `fog_sea.gdshader` (fog layers under the map), `FloatingToys` + `toy.gdshader` (shapes in the void) |
 | `world/spawning/` | `EnemySpawner`, `SpawnScenario` |
-| `actors/player/` | `PlayerBody` (movement and knockback), `PlayerIntent`, and its components: `PlayerModel` (on the model scene: hit flash, blink, outline bounds), `Invulnerability`, `ContactDamage` |
+| `actors/player/` | `PlayerBody` (movement and knockback), `PlayerIntent`, `PlayerCamera` (isometric follow camera, configured on `player_camera.tscn`), and its components: `PlayerModel` (on the model scene: hit flash, blink, outline bounds), `Invulnerability`, `ContactDamage` |
 | `actors/player/materials/` | the player's toon materials (`body`, `head`, `limbs`, `hands`) and their shared light-blue `outline` pass |
 | `actors/enemies/` | `Enemy`, `EnemyModel`, `enemy_a.tscn` |
 | `actors/enemies/hive/` | `Hive`, `EnemyState`, `StepContext`: the threaded crowd simulation |
