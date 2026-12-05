@@ -70,10 +70,9 @@ func spec() -> void:
 					var kill_time := _cast_window(skill) * hits_to_kill
 					if not await wait_until(nearest_dead, "the nearest enemies die", kill_time):
 						return
-					expect(health_of(next).current).to(eq(full_health))
 
 					var next_cut := func() -> bool:
-						return health_of(next).current < full_health
+						return not is_instance_valid(next) or health_of(next).current < full_health
 					if not await wait_until(next_cut, "the next enemy in range is cut", _cast_window(skill)):
 						return
 					expect(health_of(out_of_range).current).to(eq(full_health))

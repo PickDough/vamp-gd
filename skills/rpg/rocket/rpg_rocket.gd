@@ -1,17 +1,11 @@
 class_name RpgRocket
 extends Node3D
 
-## One rocket: launched upwards, tilted by up to launch_spread_degrees at random, then steered towards the position it
-## was given. Steering is an acceleration (units/s²) that starts at launch_steering and grows by steering_growth every
-## second of flight, so the launch momentum always loses in the end and the rocket comes down on the target instead of
-## circling it. It explodes within min_distance_to_target of the target, on reaching the ground, or past
-## max_flight_time. The nose is -Z, the nozzle and smoke come out of +Z.
-##
-## The explosion hits every target within stats.area of it and pushes each one away and up by explosion_force and
-## explosion_lift, strongest at the centre and nothing at the edge. The push reaches a target after its distance divided
-## by the spread speed, explosion_spread_speed times stats.speed, like a shock wave; the RpgExplosion it leaves behind
-## travels at the same speed. Targets aren't physics bodies, so it asks the TargetFinder (from DI) instead of using an
-## Area3D. Build one with create().
+## One rocket: launched upward, tilted by up to launch_spread_degrees, then steered toward its target with an
+## acceleration that starts at launch_steering and grows by steering_growth per second, so it always comes down on the
+## target. It explodes near the target, on the ground or after max_flight_time. The blast pushes targets within
+## stats.area away and up, weaker toward the edge, reaching each at explosion_spread_speed times stats.speed. Nose is
+## -Z. Build one with create().
 
 @export_group("Launch")
 @export var launch_speed: float = 12.0

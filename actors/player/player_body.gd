@@ -1,53 +1,65 @@
 class_name PlayerBody
 extends CharacterBody3D
-uses Damageable, HitReactive
+uses Damageable, Pushable, Tintable
 
-## The player character's body: turns input into walking, turning the model toward the walking direction, and
-## jumping, and takes knockback. It announces what happens to it (damaged and died, re-emitted from its Health);
-## its components subscribe to those signals themselves (Invulnerability, PlayerModel, ContactDamage). It registers
-## itself with DI, and turns a contact into a hit, ignored while invulnerable. Falling more than fall_death_distance
-## below the last floor it stood on drains its Health outright. When its Health runs out it stops moving and emits
-## died. add_experience() adds to its own copy of player_attributes (one per run) and emits level_up with each level
-## reached, in order. `skills` lists the skills under its Skills node, collected when it enters the tree and before
-## it registers with DI, so whoever waits for it there finds them (a skill leaves the list when it leaves the tree);
-## add_skill() puts another one there and emits skill_added. With accepts_input off it ignores walking, jumping and
-## sliding input (its owner turns it off while menus that use the same keys are open).
-##
-## The slide action starts a PlayerSlide (its Slide node) in the walking direction while on the floor: for as long
-## as it lasts the body moves along the slide's direction at the slide's speed (walking input steers it) and faces
-## it. is_sliding is what the AnimationTree's Slide state follows. Jumping from the floor cancels a slide. In the air
-## it can jump player_attributes.extra_jumps_count more times before landing again, and emits air_jumped for each.
-##
-## Knockback comes from BodyPhysics.consume_impulse() and is added to the velocity only around move_and_slide(), so
-## the push lasts exactly as long as the impulse instead of carrying over into the next frame's walking velocity.
+## The player's body: walks, jumps, air-jumps and slides, and takes hits and knockback. Steering turns the velocity
+## toward the input at turn_speed, losing turn_speed_loss of its speed per 90 degrees, and speeds it up to walking speed
+## (or stops it) at `acceleration`; friction sheds speed above walking speed at `deceleration`. Per state (ground, air,
+## slide), steering divides those rates and friction multiplies them; 1 is running.
 
 signal damaged(hit: HitInfo)
 signal died
 signal health_changed(health: float, max_health: float)
-signal experience_gained(experience: int)
 @warning_ignore("unused_signal")
 signal gold_gained(gold: int)
-signal level_up(level: int)
-signal skill_added(skill: Skill)
 signal air_jumped
+
+enum MoveState {
+	GROUND,
+	AIR,
+	SLIDE,
+}
 
 const DIRECTION_EPSILON := 0.001
 const ANGLE_EPSILON := 1e-5
+const SPEED_EPSILON := 0.01
 
+@export_group("Attributes")
 @export var player_attributes: PlayerAttributes
-@export var ground_check: float = 1.0
+
+@export_group("Movement")
 @export var rotation_speed: float = 5.0
 @export var gravity_scale: float = 1.0
-@export var mass: float = 1.0
+@export var ground_check: float = 1.0
+@export var acceleration: float = 80.0
+@export var turn_speed: float = 20.0
+@export var turn_speed_loss: float = 0.1
+@export var deceleration: float = 1.5
+
+@export_group("Steering", "steering_")
+@export var steering_ground: float = 1.0
+@export var steering_air: float = 1.5
+@export var steering_slide: float = 2.0
+
+@export_group("Friction", "friction_")
+@export var friction_ground: float = 1.0
+@export var friction_air: float = 0.5
+@export var friction_slide: float = 2.0
+
+@export_group("Slide", "slide_")
+@export var slide_peak_speed_multiplier: float = 3.0
+@export var slide_end_speed_multiplier: float = 1.0
+
+@export_group("Damage")
 @export var fall_death_distance: float = 20.0
+
+var experience: PlayerExperience
 
 var accepts_input: bool = true
 var is_close_to_floor: bool:  # lint-ignore: private-member
 	get:
 		return _ground_ray.is_colliding()
-var is_sliding: bool:  # lint-ignore: private-member
-	get:
-		return _slide.is_active
+var is_sliding: bool = false  # lint-ignore: private-member
 var current_health: float:
 	get:
 		return _health.current
@@ -55,33 +67,24 @@ var max_health: float:
 	get:
 		return _health.max_health
 
-var skills: Array[Skill] = []
-
-var _is_invulnerable: bool:
-	get:
-		return _invulnerability.is_active
-
-var _physics := BodyPhysics.new()
 var _last_floor_height: float = NAN
 var _air_jumps_left: int = 0
 
-@onready var _model: PlayerModel = $Mesh
+@onready var skills: PlayerSkills = $Skills
+
+@onready var _mesh: PlayerModel = $Mesh
 @onready var _ground_ray: RayCast3D = $GroundRay
-@onready var _invulnerability: Invulnerability = $Invulnerability
 @onready var _contact_damage: ContactDamage = $ContactDamage
-@onready var _skills_root: Node3D = $Skills
-@onready var _slide: PlayerSlide = $Slide
 
 
 func _enter_tree() -> void:
-	for child in get_node(^"Skills").get_children():  # lint-ignore: node-reference
-		if child is Skill:
-			_track_skill(child as Skill)
+	if not is_node_ready():
+		player_attributes = player_attributes.duplicate()
+		experience = PlayerExperience.new(player_attributes)
 	DI.register(self, PlayerBody)
 
 
 func _ready() -> void:
-	player_attributes = player_attributes.duplicate()
 	_ground_ray.target_position = Vector3.DOWN * ground_check
 	_health.damaged.connect(damaged.emit)
 	_health.died.connect(_on_health_died)
@@ -94,48 +97,23 @@ func _physics_process(delta: float) -> void:
 		return
 
 	var intent := _read_intent()
-	_act_on(intent, delta)
+	_act_on(intent)
 	velocity = _next_velocity(intent, delta)
-	var facing := _slide.direction if is_sliding else intent.direction
+	var facing := Vector3(velocity.x, 0.0, velocity.z)
 	if facing.length() > DIRECTION_EPSILON:
-		_turn_toward(global_transform.basis * facing, delta)
+		_turn_toward(facing, delta)
 
-	var push := _physics.consume_impulse(delta, mass)
-	velocity += push
-	move_and_slide()
-	velocity -= push
+	_move()
 	_check_fall()
 
 
-func take_hit(hit: HitInfo) -> void:
-	if not _is_invulnerable:
-		_health.apply(hit)
-
-
-func apply_impulse(impulse: Impulse) -> void:
-	_physics.apply(impulse)
-
-
-func show_tint(color: Color) -> void:
-	_model.show_tint(color)
-
-
-func add_experience(experience: int) -> void:
-	var previous_level := player_attributes.level
-	player_attributes.experience_points += experience
-	experience_gained.emit(experience)
-	for reached in range(previous_level + 1, player_attributes.level + 1):
-		level_up.emit(reached)
-
-
-func add_skill(skill: Skill) -> void:
-	_skills_root.add_child(skill)
-	_track_skill(skill)
-	skill_added.emit(skill)
-
-
-func add_skill_upgrade(skill: Skill, upgrade: SkillUpgrade) -> void:
-	skill.add_upgrade(upgrade)
+func _move() -> void:
+	var push := _physics.physics_velocity
+	velocity += push
+	move_and_slide()
+	velocity -= push
+	if is_sliding and _horizontal_speed() <= player_attributes.speed * slide_end_speed_multiplier + SPEED_EPSILON:
+		is_sliding = false
 
 
 func _is_in_physics_space() -> bool:
@@ -153,55 +131,113 @@ func _read_intent() -> PlayerIntent:
 	return intent
 
 
-func _act_on(intent: PlayerIntent, delta: float) -> void:
+func _act_on(intent: PlayerIntent) -> void:
 	if is_on_floor():
 		_air_jumps_left = player_attributes.extra_jumps_count
 	if intent.jump:
-		_jump()
+		_jump(intent.direction)
 	if intent.slide:
-		_slide.try_start(intent.direction)
-	elif is_sliding:
-		_slide.steer(intent.direction, delta)
+		_start_slide(intent.direction)
 
 
-func _jump() -> void:
+func _jump(direction: Vector3) -> void:
 	if is_on_floor():
-		_slide.cancel()
+		is_sliding = false
+		velocity.y = player_attributes.jump_velocity
 	elif _air_jumps_left > 0:
 		_air_jumps_left -= 1
+		var horizontal := direction * player_attributes.speed
+		velocity = Vector3(horizontal.x, player_attributes.jump_velocity, horizontal.z)
 		air_jumped.emit()
-	else:
+
+
+func _start_slide(direction: Vector3) -> void:
+	if is_sliding or direction.length() < DIRECTION_EPSILON:
 		return
 
-	velocity.y = player_attributes.jump_velocity
+	is_sliding = true
+	var speed := maxf(player_attributes.speed * slide_peak_speed_multiplier, _horizontal_speed())
+	velocity = Vector3(direction.x * speed, velocity.y, direction.z * speed)
 
 
 func _next_velocity(intent: PlayerIntent, delta: float) -> Vector3:
 	var next := velocity
 	if not is_on_floor():
 		next += get_gravity() * gravity_scale * delta
-	if is_sliding:
-		var slide_velocity := _slide.direction * player_attributes.speed * _slide.speed_multiplier
-		return Vector3(slide_velocity.x, next.y, slide_velocity.z)
-	var walking := intent.direction.length() > DIRECTION_EPSILON
-	next.x = intent.direction.x * player_attributes.speed if walking \
-			else move_toward(velocity.x, 0.0, player_attributes.speed)
-	next.z = intent.direction.z * player_attributes.speed if walking \
-			else move_toward(velocity.z, 0.0, player_attributes.speed)
-	return next
+	var state := _move_state()
+	var horizontal := Vector3(next.x, 0.0, next.z)
+	var walking_speed := player_attributes.speed
+	horizontal = _apply_friction(horizontal, _friction_of(state) * deceleration * walking_speed * delta)
+	var steering := maxf(_steering_of(state), DIRECTION_EPSILON)
+	horizontal = _apply_steering(horizontal, intent.direction, steering, delta)
+	return Vector3(horizontal.x, next.y, horizontal.z)
+
+
+func _apply_friction(horizontal: Vector3, amount: float) -> Vector3:
+	var speed := horizontal.length()
+	if speed <= player_attributes.speed:
+		return horizontal
+
+	return horizontal.limit_length(maxf(player_attributes.speed, speed - amount))
+
+
+func _apply_steering(horizontal: Vector3, direction: Vector3, steering: float, delta: float) -> Vector3:
+	var walking_speed := player_attributes.speed
+	var speed_change := acceleration * walking_speed / steering * delta
+	var speed := horizontal.length()
+	if direction.length() < DIRECTION_EPSILON:
+		return horizontal if speed > walking_speed else horizontal.move_toward(Vector3.ZERO, speed_change)
+	if speed < DIRECTION_EPSILON:
+		return direction * minf(walking_speed, speed_change)
+
+	var turned := _turn(horizontal, direction, turn_speed / steering * delta)
+	var turned_speed := turned.length()
+	if turned_speed >= walking_speed:
+		return turned
+	var heading := turned / turned_speed if turned_speed > DIRECTION_EPSILON else direction
+	return heading * minf(walking_speed, turned_speed + speed_change)
+
+
+func _turn(horizontal: Vector3, direction: Vector3, max_angle: float) -> Vector3:
+	var angle := clampf(horizontal.signed_angle_to(direction, Vector3.UP), -max_angle, max_angle)
+	var kept := maxf(0.0, 1.0 - turn_speed_loss * absf(angle) / (PI / 2.0))
+	return horizontal.rotated(Vector3.UP, angle) * kept
+
+
+func _move_state() -> MoveState:
+	if not is_on_floor():
+		return MoveState.AIR
+	return MoveState.SLIDE if is_sliding else MoveState.GROUND
+
+
+func _steering_of(state: MoveState) -> float:
+	match state:
+		MoveState.AIR:
+			return steering_air
+		MoveState.SLIDE:
+			return steering_slide
+	return steering_ground
+
+
+func _friction_of(state: MoveState) -> float:
+	match state:
+		MoveState.AIR:
+			return friction_air
+		MoveState.SLIDE:
+			return friction_slide
+	return friction_ground
+
+
+func _horizontal_speed() -> float:
+	return Vector2(velocity.x, velocity.z).length()
 
 
 func _turn_toward(world_direction: Vector3, delta: float) -> void:
-	var current: Basis = _model.global_basis.orthonormalized()
+	var current: Basis = _mesh.global_basis.orthonormalized()
 	var target := Basis.looking_at(world_direction, Vector3.UP)
 	var angle: float = current.get_rotation_quaternion().angle_to(target.get_rotation_quaternion())
 	var weight := minf(1.0, rotation_speed * delta / angle) if angle > ANGLE_EPSILON else 1.0
-	_model.global_basis = current.slerp(target, weight).orthonormalized()
-
-
-func _track_skill(skill: Skill) -> void:
-	skills.append(skill)
-	skill.tree_exiting.connect(skills.erase.bind(skill), CONNECT_ONE_SHOT)
+	_mesh.global_basis = current.slerp(target, weight).orthonormalized()
 
 
 func _check_fall() -> void:

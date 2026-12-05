@@ -1,11 +1,10 @@
 class_name Run
 extends Node3D
 
-## One play session: builds the map for a letter and spawns the player and the HUD on it. The pieces find each other
-## through DI. Emits finished when the player dies or quits from the pause menu. Its Score times the run from the
-## moment it starts. Popups, notifications and pausing go through `gameplay_ui`. Its LevelUpRewarder's choices are
-## shown one at a time as LevelUpChoice popups. The player ignores input while a popup is open, since menus use the
-## same keys as walking and jumping. The player starts with `default_skill` (none when it is null).
+## One play session: builds the map for a letter and spawns the player and the HUD, which find each other through DI.
+## Emits finished when the player dies or quits. Its Score times it from the start. Popups and pausing go through
+## `gameplay_ui`; the player ignores input while a popup is open, since menus share its keys. The player starts with
+## `default_skill`, if any.
 
 signal finished
 
@@ -47,7 +46,7 @@ func _setup_player(spawn_point: Vector3) -> void:
 	add_child(player)
 	player.global_position = spawn_point
 	if default_skill != null:
-		player.add_skill(default_skill.instantiate() as Skill)
+		player.skills.add_skill(default_skill.instantiate() as Skill)
 	player.died.connect(finished.emit)
 	add_child(DI.instantiate(HudBridge))
 

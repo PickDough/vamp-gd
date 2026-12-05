@@ -1,14 +1,9 @@
 class_name PlayerModel
 extends Node3D
 
-## The player's imported model and how it looks: a hit flash, a blink after each hit (it subscribes to its
-## PlayerBody's damaged and died signals; keep blink_duration in step with the body's Invulnerability), and the
-## bounds its outline pass needs. Every other animation state follows the body through the AnimationTree's advance
-## expressions; an air jump is an event rather than a state of the body, so on air_jumped it travels to DoubleJump
-## itself, restarting it when another air jump comes while it plays.
-## The flash is an unshaded overlay on every mesh, so it works whatever materials the model has; its opacity follows
-## how far the tint is from white. Each mesh hands its bounds to the outline pass of its material
-## (assets/shaders/outline.gdshader), which grows the hull from the mesh's center.
+## The player's model: flashes on each hit (an unshaded overlay, so any material works) and blinks after it; keep
+## blink_duration in step with the body's invulnerability_duration. The AnimationTree follows the body; on
+## air_jumped it travels to DoubleJump itself. Each mesh hands its bounds to its outline shader.
 
 const MAX_FLASH_OPACITY := 0.7
 const BLINK_PERIOD := 0.15

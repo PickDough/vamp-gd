@@ -2,21 +2,11 @@ class_name Hive
 extends Node
 uses TargetFinder
 
-## Moves every registered enemy toward the target in one physics step, instead of each enemy running its own, and
-## answers attack queries for them, since enemies have no colliders. It also draws them: one CrowdRenderer per baked
-## VertexAnimation, refreshed after each step.
-##
-## Slot i of _enemies and _states is the same enemy; removing one moves the last enemy into its slot. The step runs
-## on up to bucket_count WorkerThreadPool threads once there are enough enemies to be worth it. Nodes only work on
-## the main thread, so a step reads the navigation server and the spatial grid and writes only its own EnemyState
-## and its slots of the position and instance buffers; the hive then moves the nodes on the main thread. Those
-## buffers are fresh arrays every tick: the grid and the renderer keep last tick's, and writing into a shared one
-## would make each thread copy it. _write_instance() runs twice per enemy per tick, so it stays one flat function.
-## Everything outside the step (registering, impulses, queries) runs on the main thread.
-##
-## The grid is rebuilt right after each step, so it matches the enemies' positions until the next one, for both the
-## next step's separation and this frame's queries. Registering or removing an enemy changes slots, so it marks the
-## grid stale and the next user rebuilds it.
+## Steps every registered enemy toward the target at once, answers attack queries for them (enemies have no colliders)
+## and draws them, one CrowdRenderer per VertexAnimation. The step runs on up to bucket_count worker threads, so it
+## reads only the navigation server and the grid and writes only its EnemyState and its slots of fresh per-tick buffers;
+## nodes move afterwards on the main thread. Removing an enemy moves the last one into its slot. The grid is rebuilt
+## after each step.
 
 const GRID_CELL_SIZE := 1.0
 const MIN_ENEMIES_PER_BUCKET := 64
@@ -105,10 +95,6 @@ func unregister(enemy: Enemy) -> void:
 	_states.pop_back()
 	enemy.hive = null
 	_is_grid_stale = true
-
-
-func push(slot: int, impulse: Impulse) -> void:
-	_states[slot].apply_impulse(impulse)
 
 
 func tint(slot: int, color: Color) -> void:

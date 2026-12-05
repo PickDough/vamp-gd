@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://gw6lu3bh1cgh" path="res://skills/rpg/rpg_skill.gd" id="1_5wpos"]
 [ext_resource type="Resource" uid="uid://ctmnq2lhyni70" path="res://skills/rpg/rpg_stats.tres" id="2_stats"]
 [ext_resource type="Script" uid="uid://xdoksto04ma3" path="res://data/skills/skill_upgrade.gd" id="3_upgrade"]
-[ext_resource type="Texture2D" path="res://skills/rpg/rpg_icon.svg" id="4_icon"]
+[ext_resource type="Texture2D" uid="uid://bl0lcrdlycw80" path="res://skills/rpg/rpg_icon.svg" id="4_icon"]
 
 [sub_resource type="Resource" id="Upgrade_damage_flat"]
 script = ExtResource("3_upgrade")

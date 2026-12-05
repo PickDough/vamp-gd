@@ -75,7 +75,7 @@ mesh = SubResource("CylinderMesh_66k44")
 [node name="GPUParticles3D" type="GPUParticles3D" parent="MeshInstance3D"]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.3084703, -1.3483666e-08)
 cast_shadow = 0
-amount = 256
+amount = 300
 lifetime = 1.25
 draw_order = 3
 process_material = SubResource("ShaderMaterial_ckjuo")

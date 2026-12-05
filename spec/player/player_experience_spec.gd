@@ -12,13 +12,13 @@ func spec() -> void:
 					if player == null:
 						return
 					var reached: Array[int] = []
-					player.level_up.connect(reached.append)
+					player.experience.level_up.connect(reached.append)
 
-					player.add_experience(99)
+					player.experience.add_experience(99)
 					expect(reached).to(be_empty())
-					player.add_experience(1)
+					player.experience.add_experience(1)
 					expect(reached).to(eq([2]))
-					player.add_experience(375)
+					player.experience.add_experience(375)
 					expect(player.player_attributes.experience_points).to(eq(475))
 					expect(player.player_attributes.level).to(eq(4))
 					expect(reached).to(eq([2, 3, 4])),
@@ -32,9 +32,9 @@ func spec() -> void:
 						return
 					player.player_attributes.max_level = 3
 					var reached: Array[int] = []
-					player.level_up.connect(reached.append)
+					player.experience.level_up.connect(reached.append)
 
-					player.add_experience(1_000_000)
+					player.experience.add_experience(1_000_000)
 					expect(player.player_attributes.level).to(eq(3))
 					expect(reached).to(eq([2, 3])),
 			)
@@ -45,7 +45,7 @@ func spec() -> void:
 					var first := await _idle_player()
 					if first == null:
 						return
-					first.add_experience(500)
+					first.experience.add_experience(500)
 					tree.current_scene.free()
 
 					var second := await _idle_player()

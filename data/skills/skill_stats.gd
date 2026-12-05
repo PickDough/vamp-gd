@@ -37,6 +37,7 @@ const ATTRIBUTE_PROPERTIES: Dictionary[SkillAttribute, StringName] = {
 @export_range(0.0, 1.0) var critical_chance: float = 0.0
 @export var critical_multiplier: float = 1.0
 @export var count: float = 1.0
+@export var projectile_time_offset: float = 0.2
 @export var target_range: float = 1.0
 
 

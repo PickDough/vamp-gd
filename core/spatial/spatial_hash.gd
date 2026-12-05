@@ -1,22 +1,11 @@
 class_name SpatialHash
 extends RefCounted
 
-## Points that mostly stay put, bucketed into square cells on the XZ plane, updated one point at a time. Where
-## SpatialGrid rebuilds everything each tick for points that all move, this one is for points that are added, moved
-## and removed individually (pickups lying on the floor), so a change costs one or two cells, never a rebuild.
-##
-## The hash owns the positions and hands out indices: add() appends a point and returns its index, and the caller
-## keeps its own data for that point at the same index in parallel arrays. remove_at() keeps the points packed by
-## moving the last point into the freed index, and returns where that point came from, so the caller mirrors it:
-## `values[index] = values[moved]` then `values.resize(hash.count)`. That is a no-op copy when the removed point was
-## the last one.
-##
-## candidates() returns every point in the cells a circle touches, a superset to filter by distance; find_within()
-## does that filtering. positions is read-only for callers. Cell coordinates wrap past +-32768 cells, far beyond any
-## map. Main thread only.
-##
-## Each cell's index array is taken out of the dictionary before it changes, so it has a single owner and changes in
-## place instead of being copied (packed arrays are copy-on-write).
+## Points on the XZ plane that are added, moved and removed one at a time (floor pickups), bucketed into square cells;
+## unlike SpatialGrid it never rebuilds. add() returns an index the caller mirrors in parallel arrays; remove_at() moves
+## the last point into the freed index and returns where it came from, so the caller does `values[index] =
+## values[moved]` and resizes to count. candidates() returns a superset for a circle; find_within() filters it. Main
+## thread only.
 
 const CELL_BITS := 16
 const CELL_MASK := (1 << CELL_BITS) - 1

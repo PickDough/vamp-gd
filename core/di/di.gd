@@ -1,17 +1,9 @@
 extends Node
 
-## Dependency container. Nodes look up the services they need here in `_enter_tree()` instead of having an owner
-## hand them over through setup methods, and scenes are instantiated by their root script's type instead of by path.
-##
-## Instances: `register(instance, type)` stores an instance under a type (a class_name script, a trait or a native
-## class); `get_instance(type)` returns it, or null while nothing is registered under that type. The type isn't
-## checked on registration (traits can't be checked at runtime); assigning the result to a typed variable is. A
-## registered Node is unregistered when it leaves the tree, so the container never hands out a freed node.
-## Registering again under the same type replaces the previous instance.
-##
-## Scenes: `scenes` lists the scenes `instantiate(type)` can build, keyed by the script on their root node. The paths
-## are strings rather than PackedScene resources so this autoload scene loads nothing when scripts that use `DI` are
-## compiled; the scenes are loaded once, when the container is ready.
+## Dependency container: nodes look up services here in `_enter_tree()`, and scenes are instantiated by their root
+## script's type. `register(instance, type)` stores an instance, replacing any previous one (the type isn't checked:
+## traits can't be); `get_instance(type)` returns it or null. A registered Node unregisters when it leaves the tree.
+## `scenes` maps root scripts to scene paths, kept as strings so compiling scripts that use DI loads nothing.
 
 signal scene_registered(type: Variant)
 

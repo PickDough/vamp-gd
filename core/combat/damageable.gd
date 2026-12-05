@@ -1,9 +1,10 @@
 trait_name Damageable
 extends Node
 
-## Something attacks can hurt. Adopters route hits to their own Health.
+## Something attacks can hurt: take_hit() goes to the Health that `_health` points at, which decides whether the hit
+## lands (see Health.invulnerability_duration).
 
-@onready var _health: Health = $"Health"
+@export var _health: Health
 
 
 func take_hit(hit: HitInfo) -> void:

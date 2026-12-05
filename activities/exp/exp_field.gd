@@ -1,16 +1,10 @@
 class_name ExpField
 extends Node3D
 
-## The run's experience gems. add_gem() drops one gem_height above a point; gems within the player's
-## exp_gather_radius fly toward a point target_height above the player at pull_speed, and those within
-## exp_pickup_radius of that point are collected into the player's experience. Registers itself with DI, and takes
-## the player from DI each frame, since the field exists before the player spawns.
-##
-## A gem is an index: its position lives in the SpatialHash (the only copy), its value at the same index in
-## _values, and its MultiMesh instance at the same index too. Collecting a gem swap-removes it from all three, and the
-## MultiMesh draws the first `count` instances. Gems move in _process rather than _physics_process because MultiMesh
-## instances aren't physics-interpolated, so moving them per physics tick would stutter. The MultiMesh is duplicated
-## per field so a new run doesn't inherit the previous run's gems, and grows when the field outgrows it.
+## The run's experience gems. add_gem() drops one; gems within the player's exp_gather_radius fly to the player and are
+## collected within exp_pickup_radius. The player comes from DI each frame, since the field exists first. A gem is an
+## index shared by the SpatialHash, _values and the MultiMesh, swap-removed from all three. Gems move in _process
+## because MultiMesh instances aren't physics-interpolated. The MultiMesh is duplicated per field and grows as needed.
 
 const CELL_SIZE := 2.0
 
@@ -83,7 +77,7 @@ func _collect(player: PlayerBody) -> void:
 		experience += _values[index]
 		_remove(index)
 	_multimesh.visible_instance_count = _gems.count
-	player.add_experience(experience)
+	player.experience.add_experience(experience)
 
 
 func _remove(index: int) -> void:

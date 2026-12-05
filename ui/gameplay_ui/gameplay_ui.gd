@@ -1,14 +1,11 @@
 class_name GameplayUi
 extends Node
 
-## Everything that appears over gameplay besides the HUD: popups, notifications and the pause menu. It is the only
-## code that changes Engine.time_scale or pauses the tree, and it puts both back when it leaves the tree.
-##
-## `open_popup(content)` shows any Control in a ModalPopup; open popups slow the game to the lowest `time_scale` among
-## them (or the one passed in) and show the mouse, which goes back to its earlier mode once the last one closes.
-## Pausing stops the tree on top of that; popups freeze under the pause menu and carry on when it closes. Settings
-## open over the pause menu with a lighter backdrop so the pause menu stays readable behind them. ui_cancel (and
-## Android's back button) closes settings, then resumes, then closes a dismissible popup, and otherwise pauses.
+## Everything over gameplay besides the HUD: popups, notifications and the pause menu. It alone changes
+## Engine.time_scale and pauses the tree, and restores both when it leaves. Open popups slow the game to their lowest
+## `time_scale` and show the mouse. Pausing freezes popups under the pause menu; settings open over it with a lighter
+## backdrop. ui_cancel (and Android back) closes settings, then resumes, then closes a dismissible popup, and otherwise
+## pauses.
 
 signal popup_opened(popup: ModalPopup)
 signal popup_closed(popup: ModalPopup)

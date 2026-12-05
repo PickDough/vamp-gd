@@ -1,20 +1,10 @@
 class_name EnemyState
 extends RefCounted
 
-## Everything the Hive tracks for one enemy, as plain data: the enemy's settings are copied in when it registers,
-## and there is no node reference. step() reads only this object, the navigation server and the StepContext, so the
-## hive can step different enemies on different threads at once. An enemy turns toward where it walks at most
-## turn_speed radians per second, taking the shorter way round.
-##
-## Three shortcuts keep big crowds cheap, all staggered by slot so the work spreads evenly over ticks: an enemy
-## recomputes its separation push only every SEPARATION_TICKS ticks, reusing the last push in between; one far from
-## its target refreshes its path less often (up to MAX_REFRESH_SLOWDOWN times); and a walking enemy beyond
-## FAR_DISTANCE, out of the camera's view, runs its full step only every FAR_STEP_TICKS ticks and keeps walking at
-## its last velocity in between.
-##
-## Enemies land on the nav mesh under them. The ground probe is a short vertical segment, so an enemy lands on the
-## surface it is over rather than whichever surface is nearest in 3D. Off the mesh's edge the closest point is on the
-## edge, which keeps walking enemies on the mesh.
+## One enemy's data for the Hive, with no node reference, so step() can run on any thread: it reads only this object,
+## the navigation server and the StepContext. To keep big crowds cheap, staggered by slot, an enemy recomputes
+## separation every SEPARATION_TICKS ticks, refreshes its path less often when far from the target, and beyond
+## FAR_DISTANCE runs a full step only every FAR_STEP_TICKS ticks. It lands on the nav mesh surface directly under it.
 
 const WAYPOINT_REACH := 0.5
 const STOP_DISTANCE := 0.8
@@ -40,10 +30,10 @@ var previous_yaw: float = 0.0
 
 var _speed: float
 var _turn_speed: float
-var _mass: float
 var _chases: bool
-var _physics := BodyPhysics.new()
+var _physics: BodyPhysics
 var _is_grounded: bool = false
+var _fall_velocity := Vector3.ZERO
 var _time_until_refresh: float
 var _path := PackedVector3Array()
 var _path_index: int = 0
@@ -57,13 +47,9 @@ func _init(enemy: Enemy, start_position: Vector3, chases: bool, time_until_refre
 	previous_position = start_position
 	_speed = enemy.speed
 	_turn_speed = enemy.turn_speed
-	_mass = enemy.mass
+	_physics = enemy._physics
 	_chases = chases
 	_time_until_refresh = time_until_refresh
-
-
-func apply_impulse(impulse: Impulse) -> void:
-	_physics.apply(impulse)
 
 
 func step(context: StepContext, index: int) -> void:
@@ -79,18 +65,22 @@ func step(context: StepContext, index: int) -> void:
 	if (context.tick + index) % SEPARATION_TICKS == 0:
 		_separation_push = context.grid.repulsion(index, AVOIDANCE_DISTANCE) * _speed
 	var velocity := _walking_velocity(context.delta) if _is_grounded else Vector3.ZERO
-	if not _is_grounded or _physics.has_impulse:
-		velocity += _physics.simulate(context.delta, _mass, _is_grounded, context.gravity)
+	_fall_velocity = Vector3.ZERO if _is_grounded else _fall_velocity + context.gravity * context.delta
+	velocity += _fall_velocity + _physics.physics_velocity
 	_velocity = velocity
 	position += velocity * context.delta
 	_snap_to_ground(context.navigation_map, velocity.y)
 
 
 func _can_coast(context: StepContext, index: int) -> bool:
-	if (context.tick + index) % FAR_STEP_TICKS == 0 or not _is_grounded or _physics.has_impulse:
+	if (context.tick + index) % FAR_STEP_TICKS == 0 or not _is_grounded or _is_pushed():
 		return false
 
 	return (context.has_target and _flat_offset_to(context.target_position).length_squared() > FAR_DISTANCE ** 2)
+
+
+func _is_pushed() -> bool:
+	return not _physics.physics_velocity.is_zero_approx()
 
 
 func _refresh_path(context: StepContext) -> void:

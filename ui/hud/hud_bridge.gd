@@ -17,15 +17,15 @@ func _enter_tree() -> void:
 	_player = DI.get_instance(PlayerBody)
 	_player.damaged.connect(_update_health_on_hit)
 	_player.health_changed.connect(_update_health)
-	_player.experience_gained.connect(_update_experience)
+	_player.experience.experience_gained.connect(_update_experience)
 	_player.gold_gained.connect(_update_gold)
-	_player.skill_added.connect(_add_skill)
+	_player.skills.skill_added.connect(_add_skill)
 
 
 func _ready() -> void:
 	_update_health(_player.current_health, _player.max_health)
 	_show_experience()
-	for skill in _player.skills:
+	for skill in _player.skills.skills:
 		skill_bar.add_skill(skill)
 
 

@@ -1,14 +1,10 @@
 class_name LevelUpRewarder
 extends Node
 
-## Lets the player pick a reward for every level they reach. Level-ups are counted as they come and shown one at a
-## time: each opens a LevelUpChoice popup through the GameplayUi with up to `options` rewards, and the next one opens
-## once that popup has closed. The picked reward is applied to the player.
-##
-## A choice never offers the same reward twice. While the player has a free skill slot and the level-up pool still
-## has a skill they don't own, each reward is a new skill or an upgrade with even odds; otherwise it is an upgrade of
-## a skill they own. Skills are told apart by skill_name(). The GameplayUi and the player come from DI once they
-## exist, so the rewarder can be added before either.
+## Lets the player pick a reward for every level reached, one LevelUpChoice popup at a time with up to `options`
+## distinct rewards. While the player has a free skill slot and the pool has a skill they lack, each reward is a new
+## skill or an upgrade with even odds; otherwise an upgrade of an owned skill. Skills are told apart by skill_name().
+## The GameplayUi and the player come from DI once they exist.
 
 @export var _level_up_pool: Array[PackedScene] = []
 @export var options: int = 4
@@ -23,7 +19,7 @@ var _gameplay_ui: GameplayUi? = null
 func _enter_tree() -> void:
 	_gameplay_ui = await DI.get_instance_async(GameplayUi)
 	_player = await DI.get_instance_async(PlayerBody)
-	_player.level_up.connect(_on_player_level_up)
+	_player.experience.level_up.connect(_on_player_level_up)
 
 
 func _ready() -> void:
@@ -87,10 +83,10 @@ func _roll_reward(offered: Array[LevelUpReward]) -> LevelUpReward?:
 
 func _new_skills_left(offered: Array[LevelUpReward]) -> Array[Skill]:
 	var left: Array[Skill] = []
-	if _player.skills.size() >= _player.player_attributes.skill_limit:
+	if _player.skills.skills.size() >= _player.player_attributes.skill_limit:
 		return left
 
-	var taken_names := _names_of(_player.skills)
+	var taken_names := _names_of(_player.skills.skills)
 	for reward in offered:
 		taken_names.append(reward.skill.skill_name())
 	for skill in _pool_skills:
@@ -101,7 +97,7 @@ func _new_skills_left(offered: Array[LevelUpReward]) -> Array[Skill]:
 
 func _random_upgrade(offered: Array[LevelUpReward]) -> LevelUpReward?:
 	var upgrades: Array[LevelUpReward] = []
-	for skill in _player.skills:
+	for skill in _player.skills.skills:
 		for upgrade in skill.upgrade_pool:
 			if not _is_offered(upgrade, offered):
 				upgrades.append(LevelUpReward.new(skill, upgrade))

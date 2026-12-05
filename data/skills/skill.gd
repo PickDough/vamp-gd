@@ -1,13 +1,10 @@
 trait_name Skill
 extends Node
 
-## A skill the player carries. `stats` is what the skill reads when it casts; `upgrade_pool` lists the upgrades a
-## level-up may offer for it, `display_name` is what the level-up screen calls it (the class name when empty) and
-## `icon` is how the HUD and the level-up screen show it.
-##
-## add_upgrade() records an upgrade, applies it to `stats` (SkillStats.apply_upgrade) and emits stats_changed, so an
-## adopter that caches a stat (a timer's wait time) can refresh it. Keep engine callbacks out of this trait: adopters
-## define their own.
+## A skill the player carries. `stats` is what it reads when it casts, `upgrade_pool` the upgrades a level-up may offer,
+## `display_name` its level-up name (the class name when empty) and `icon` its picture. add_upgrade() applies an upgrade
+## to `stats` and emits stats_changed, so adopters caching a stat can refresh it. Keep engine callbacks out of this
+## trait: adopters define their own.
 
 signal stats_changed
 

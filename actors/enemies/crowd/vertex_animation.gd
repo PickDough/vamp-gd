@@ -1,14 +1,10 @@
 class_name VertexAnimation
 extends RefCounted
 
-## One skeletal animation of an enemy model baked into textures, so a whole crowd can play it from a MultiMesh
-## without a Skeleton3D, an AnimationPlayer or a node per enemy. Row f of `positions` and `normals` holds every
-## vertex of the model, skinned for frame f and moved into the enemy's root space by `model_transform`; column v is
-## vertex v of `mesh`, an unskinned copy of the model's first surface in the same vertex order.
-##
-## Baking poses a temporary copy of the model, which has to be inside the tree for its AnimationPlayer to apply
-## poses, and skins its vertices on the CPU the way Skeleton3D skins them: bone global pose times the skin's bind
-## pose, blended by the vertex's weights. Bakes are cached per model, animation and transform.
+## One skeletal animation of an enemy model baked into textures, so a crowd plays it from a MultiMesh with no skeleton
+## or node per enemy. Row f of `positions` and `normals` is every vertex skinned for frame f in the enemy's root space;
+## column v is vertex v of `mesh`. Baking poses a temporary copy of the model in the tree and skins it on the CPU the
+## way Skeleton3D does. Bakes are cached per model, animation and transform.
 
 const FRAMES_PER_SECOND := 30.0
 const MAX_TEXTURE_WIDTH := 16384

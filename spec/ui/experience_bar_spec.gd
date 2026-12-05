@@ -31,7 +31,7 @@ func spec() -> void:
 						return
 					var bar: ExperienceBar = TreeQuery.must_find_under(tree.current_scene, ExperienceBar)
 
-					player.add_experience(50)
+					player.experience.add_experience(50)
 					await tree.process_frame
 					expect(bar.level).to(eq(1))
 					expect(bar.experience_progress).to(be_close_to(50.0, PROGRESS_TOLERANCE)),
@@ -45,12 +45,12 @@ func spec() -> void:
 						return
 					var bar: ExperienceBar = TreeQuery.must_find_under(tree.current_scene, ExperienceBar)
 
-					player.add_experience(100)
+					player.experience.add_experience(100)
 					await tree.process_frame
 					expect(bar.level).to(eq(2))
 					expect(bar.experience_progress).to(be_close_to(0.0, PROGRESS_TOLERANCE))
 
-					player.add_experience(75)
+					player.experience.add_experience(75)
 					await tree.process_frame
 					expect(bar.level).to(eq(2))
 					expect(bar.experience_progress).to(be_close_to(50.0, PROGRESS_TOLERANCE))
@@ -67,7 +67,7 @@ func spec() -> void:
 					var max_level := 5
 					player.player_attributes.max_level = max_level
 
-					player.add_experience(1_000_000_000)
+					player.experience.add_experience(1_000_000_000)
 					await tree.process_frame
 					expect(bar.level).to(eq(max_level))
 					expect(bar.experience_progress).to(be_close_to(100.0, PROGRESS_TOLERANCE))

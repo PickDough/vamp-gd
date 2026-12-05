@@ -20,7 +20,7 @@ func spec() -> void:
 					var run := await _idle_run()
 					var slice := TreeQuery.find_under(run.player, SliceSkill) as SliceSkill
 
-					run.player.add_experience(LEVEL_2_EXPERIENCE)
+					run.player.experience.add_experience(LEVEL_2_EXPERIENCE)
 					if not await _wait_for_choice():
 						return
 					var choice := find(LevelUpChoice) as LevelUpChoice
@@ -46,7 +46,7 @@ func spec() -> void:
 					var run := await _idle_run()
 					var slice := TreeQuery.find_under(run.player, SliceSkill) as SliceSkill
 
-					run.player.add_experience(LEVEL_3_EXPERIENCE)
+					run.player.experience.add_experience(LEVEL_3_EXPERIENCE)
 					if not await _wait_for_choice():
 						return
 					expect(find_all(run, LevelUpChoice).size()).to(eq(1))
@@ -68,7 +68,7 @@ func spec() -> void:
 				func() -> void:
 					var run := await _idle_run()
 					var start := run.player.global_position
-					run.player.add_experience(LEVEL_2_EXPERIENCE)
+					run.player.experience.add_experience(LEVEL_2_EXPERIENCE)
 					await hold(&"ui_accept", 0.3)
 					await hold(&"ui_right", 0.3)
 					expect(run.player.is_on_floor()).to(be_true())

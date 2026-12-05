@@ -10,4 +10,5 @@ cooldown = 2.5
 critical_chance = 0.1
 critical_multiplier = 2.0
 count = 2.0
+projectile_time_offset = 0.33
 target_range = 18.0

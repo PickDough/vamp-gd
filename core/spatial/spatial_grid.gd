@@ -1,15 +1,10 @@
 class_name SpatialGrid
 extends RefCounted
 
-## Buckets points into square cells on the XZ plane so neighbours can be found without scanning every point.
-## rebuild() keeps the positions it is given; the caller hands over an array it no longer writes to. Queries only
-## read, so any number of threads may run them between rebuilds. repulsion() sums the push away from every other
-## point within a radius of one point: each neighbour pushes along the flat direction from it, with a strength
-## falling from 1 at no distance to 0 at the radius; points on top of each other push apart along X.
-##
-## Each point becomes one int64 entry, its cell key in the high bits and its index in the low bits, so a single
-## native PackedInt64Array.sort() groups points by cell instead of a sort with a GDScript comparator. Cell
-## coordinates wrap past +-32768 cells, far beyond any map.
+## Buckets points into square XZ cells so neighbours are found without scanning every point. rebuild() keeps the array
+## it is given, so the caller must stop writing to it; queries only read and may run on any number of threads between
+## rebuilds. repulsion() sums flat pushes from neighbours within a radius, from 1 at no distance to 0 at the radius.
+## Each point is one int64 of cell key and index, so a single native sort groups points by cell.
 
 const INDEX_BITS := 24
 const INDEX_MASK := (1 << INDEX_BITS) - 1

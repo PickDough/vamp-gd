@@ -1,18 +1,11 @@
 class_name SceneSpec
 extends GSpec
 
-## Base for end-to-end specs that drive real scenes. Each example makes its own scene the current scene; after it
-## the scene is freed, held input is released and the gspec runner becomes the current scene again.
-##
-## Game time runs TIME_SCALE times faster while a spec waits. Scenes are added a frame late because the gspec
-## runner starts specs from its own _ready, while the root is still busy. Clicks wait for the first layout pass
-## and are sent in window coordinates, which the stretch mode scales away from canvas coordinates. Inside the
-## editor (the GSpec panel) every example fails at once, because the editor doesn't run game scripts.
-##
-## spawn_enemy() registers the enemy with the run's hive. A chasing enemy walks toward the player; any other stands
-## still but still falls and takes knockback.
-##
-## start_run() starts the player without skills, whatever the run's default skill is; give_skill() adds one.
+## Base for end-to-end specs that drive real scenes. Each example gets its own current scene, freed afterwards with held
+## input released. Game time runs TIME_SCALE times faster while a spec waits. Scenes are added a frame late because the
+## runner starts specs from its own _ready. Clicks are sent in window coordinates after the first layout pass. In the
+## editor's GSpec panel every example fails, since game scripts don't run there. start_run() starts the player without
+## skills.
 
 const MAIN_SCENE := "res://main.tscn"
 const ENEMY_A_SCENE := "res://actors/enemies/enemy_a.tscn"
@@ -60,7 +53,7 @@ func start_run(letter: String) -> Run:
 
 func give_skill(player: PlayerBody, scene_path: String) -> Skill:
 	var skill := (load(scene_path) as PackedScene).instantiate() as Skill
-	player.add_skill(skill)
+	player.skills.add_skill(skill)
 	return skill
 
 

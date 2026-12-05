@@ -1,12 +1,10 @@
 class_name CrowdRenderer
 extends MultiMeshInstance3D
 
-## Draws every enemy that shares one VertexAnimation as one instance of a single MultiMesh. The Hive fills instance
-## buffers in this layout once per physics tick: a 3x4 transform, a color for hit flashes, and custom data holding
-## the animation phase and the body color (already in linear space, since custom data skips the sRGB conversion).
-## The previous tick's buffer goes alongside, so the engine interpolates instances between ticks the way it
-## interpolates nodes. Each enemy is drawn twice: the matte body, then a dark outline pass. show_members() picks this
-## crowd's instances out of buffers that hold several crowds.
+## Draws every enemy sharing one VertexAnimation as instances of one MultiMesh. The Hive fills instance buffers each
+## physics tick: a 3x4 transform, a flash color, and custom data with the animation phase and body color (already
+## linear, since custom data skips sRGB conversion). The previous tick's buffer lets the engine interpolate between
+## ticks. Each enemy is drawn twice: body, then outline. show_members() picks this crowd out of shared buffers.
 
 const SHADER_PATH := "res://actors/enemies/crowd/crowd.gdshader"
 const OUTLINE_SHADER_PATH := "res://actors/enemies/crowd/crowd_outline.gdshader"

@@ -1,14 +1,13 @@
-[gd_scene load_steps=12 format=3 uid="uid://d1qlk1g7fv4xm"]
+[gd_scene load_steps=11 format=3 uid="uid://d1qlk1g7fv4xm"]
 
 [ext_resource type="Script" uid="uid://pw7u461ly8xp" path="res://actors/player/player_body.gd" id="1_6krb1"]
 [ext_resource type="PackedScene" uid="uid://bk0ccn0br1xyt" path="res://assets/models/player_mesh.tscn" id="1_qyate"]
 [ext_resource type="Script" uid="uid://d3oevuo0eixaj" path="res://data/player/player_attributes.gd" id="2_fp1l2"]
 [ext_resource type="Script" uid="uid://c1g7t8amj4mek" path="res://core/combat/health.gd" id="7_health"]
-[ext_resource type="PackedScene" uid="uid://isx7ygl6os8sd" path="res://actors/player/player_camera.tscn" id="12_camera"]
+[ext_resource type="Script" uid="uid://b5mjct07wv6kf" path="res://actors/player/player_skills.gd" id="8_0aafc"]
 [ext_resource type="Script" uid="uid://c8s8w14yl8x1i" path="res://actors/shared/on_hit_effect.gd" id="8_on_hit"]
-[ext_resource type="Script" uid="uid://cp2crypuvncvf" path="res://actors/player/invulnerability.gd" id="9_invulnerability"]
 [ext_resource type="Script" uid="uid://c2y57qd7vgrv2" path="res://actors/player/contact_damage.gd" id="10_contact"]
-[ext_resource type="Script" uid="uid://ddp8ugakvje3s" path="res://actors/player/player_slide.gd" id="11_slide"]
+[ext_resource type="PackedScene" uid="uid://buw5tsqbosig5" path="res://actors/player/player_camera.tscn" id="12_camera"]
 
 [sub_resource type="Resource" id="Resource_8ifib"]
 script = ExtResource("2_fp1l2")
@@ -19,13 +18,18 @@ metadata/_custom_type_script = "uid://d3oevuo0eixaj"
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_vse7m"]
 radius = 0.3
 
-[node name="PlayerBody" type="CharacterBody3D"]
+[node name="PlayerBody" type="CharacterBody3D" node_paths=PackedStringArray("_health", "_model")]
 collision_layer = 2
 script = ExtResource("1_6krb1")
 player_attributes = SubResource("Resource_8ifib")
-ground_check = 0.7
 rotation_speed = 10.0
 gravity_scale = 1.3
+ground_check = 0.7
+steering_slide = 25.0
+friction_slide = 0.9
+slide_peak_speed_multiplier = 2.0
+_health = NodePath("Health")
+_model = NodePath("Mesh")
 
 [node name="Mesh" parent="." instance=ExtResource("1_qyate")]
 transform = Transform3D(0.75, 0, 0, 0, 0.75, 0, 0, 0, 0.75, 0, 0, 0)
@@ -39,26 +43,16 @@ shape = SubResource("CapsuleShape3D_vse7m")
 [node name="Health" type="Node" parent="."]
 script = ExtResource("7_health")
 max_health = 100.0
+invulnerability_duration = 1.5
 
 [node name="OnHitEffect" type="Node" parent="."]
 script = ExtResource("8_on_hit")
 knockback_duration = 0.2
 
-[node name="Invulnerability" type="Timer" parent="."]
-wait_time = 1.5
-one_shot = true
-script = ExtResource("9_invulnerability")
-
 [node name="ContactDamage" type="Node3D" parent="."]
 script = ExtResource("10_contact")
 
-[node name="Skills" type="Node3D" parent="."]
-
 [node name="GroundRay" type="RayCast3D" parent="."]
 
-[node name="Slide" type="Node" parent="."]
-script = ExtResource("11_slide")
-peak_speed_multiplier = 1.5
-duration = 1.0
-cooldown = 0.5
-steer_speed = 1.0
+[node name="Skills" type="Node3D" parent="."]
+script = ExtResource("8_0aafc")

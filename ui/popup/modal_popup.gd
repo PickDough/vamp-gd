@@ -1,20 +1,10 @@
 class_name ModalPopup
 extends Control
 
-## A frame that shows any Control as a modal popup: a stronger copy of the screen's CRT/VHS effect over the game
-## behind it, and the content centred on a checkerboard panel that crt_panel.gdshader bends into a convex CRT tube.
-## Fades in when added to the tree and emits `opened` once fully shown; `close()` fades it out, emits `closed` and
-## frees it.
-##
-## The content may declare `signal close_requested`; the popup closes when it fires. Whoever shows the popup decides
-## what the popup does to the game: `GameplayUi` slows the game down to `time_scale` (a fraction of normal speed)
-## while it is open. `backdrop_intensity` is the backdrop pass's strength once faded in; the screen-wide pass adds
-## its own 1.0 on top. `is_dismissible` lets ui_cancel close the popup; leave it off for choices the player has to
-## make.
-##
-## The panel takes at least `portrait_size` of the screen (as fractions of width and height) while the screen is
-## taller than wide, and `landscape_size` otherwise, and follows the screen when it turns. The content fills the
-## panel's width and is centred vertically; content bigger than that grows the panel.
+## Shows any Control as a modal popup on a CRT-tube panel over a stronger copy of the screen's CRT effect. Fades in and
+## emits `opened`; `close()` fades out, emits `closed` and frees it. Content may declare `signal close_requested` to
+## close it, and `is_dismissible` lets ui_cancel close it. The panel takes at least `portrait_size` or `landscape_size`
+## of the screen, by orientation, and grows to fit its content. Whoever shows it decides what it does to the game.
 
 signal opened
 signal closed

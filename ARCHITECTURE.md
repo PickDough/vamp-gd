@@ -140,12 +140,17 @@ SliceAction ──HitInfo──▶ Damageable.take_hit(hit) ──▶ Health.app
 - Enemies hurt the player by contact: each physics frame the player's `ContactDamage` node asks the `TargetFinder`
   for the nearest enemy within `contact_range` and emits `contacted` with a hit worth the current minute of the
   run, read from the `Score` that `Run` owns (it takes both from `DI`).
-- The player's components (`Invulnerability`, `PlayerModel`, `ContactDamage`) reach up to the `PlayerBody` only to
+- The player's components (`PlayerModel`, `ContactDamage`) reach up to the `PlayerBody` only to
   subscribe to its signals (`damaged`, `died`) and never to each other. `PlayerBody` doesn't wire them together
-  (the ones that need services take them from `DI`); it turns `contacted` into a hit, ignored while `Invulnerability` is active. Falling too far below the last floor is the body's own
+  (the ones that need services take them from `DI`); it turns `contacted` into a hit. Its `Health` ignores hits for
+  `invulnerability_duration` after each one (0 on enemies). Falling too far below the last floor is the body's own
   check (`fall_death_distance`).
+- Hit handling lives in three traits whose adopters only point them at a node or object: `Damageable` sends
+  `take_hit` to the exported `_health`, `Pushable` sends `apply_impulse` to its `_physics` (a `BodyPhysics` whose
+  `physics_velocity` the adopter adds when it moves; an enemy's `EnemyState` shares it), and `Tintable` sends `show_tint` to the
+  exported `_model` (any node with `show_tint`; enemies use a `CrowdModel` that forwards to the hive).
 - `OnHitEffect` (`actors/shared/on_hit_effect.gd`) is the shared reaction to damage for anything that uses the
-  `HitReactive` trait: it knocks its owner along the hit through `apply_impulse` and flashes it through
+  `Pushable` and `Tintable` traits: it knocks its owner along the hit through `apply_impulse` and flashes it through
   `show_tint`. Enemies and the player both carry one, tuned per scene. Death stays with the owner (`Enemy` leaves a
   `DeathBody` ragdoll). When its `Health` runs out the player stops and emits `died`; `Run` emits `finished`.
 - **Physics layers decide what can touch what.** Name them in Project Settings → Layer Names → 3D Physics, and set
@@ -212,7 +217,7 @@ Each feature folder keeps its scene and main script at the top and splits the re
 | `world/map/floor/` | `checker.gdshader` and `checker_floor.tres`: the checkered letter |
 | `world/map/void/` | `fog_sea.gdshader` (fog layers under the map), `FloatingToys` + `toy.gdshader` (shapes in the void) |
 | `world/spawning/` | `EnemySpawner`, `SpawnScenario` |
-| `actors/player/` | `PlayerBody` (movement and knockback), `PlayerIntent`, `PlayerCamera` (isometric follow camera, configured on `player_camera.tscn`), and its components: `PlayerModel` (on the model scene: hit flash, blink, outline bounds), `Invulnerability`, `ContactDamage` |
+| `actors/player/` | `PlayerBody` (movement and knockback), `PlayerIntent`, `PlayerCamera` (isometric follow camera, configured on `player_camera.tscn`), and its components: `PlayerModel` (on the model scene: hit flash, blink, outline bounds), `ContactDamage` |
 | `actors/player/materials/` | the player's toon materials (`body`, `head`, `limbs`, `hands`) and their shared light-blue `outline` pass |
 | `actors/enemies/` | `Enemy`, `EnemyModel`, `enemy_a.tscn` |
 | `actors/enemies/hive/` | `Hive`, `EnemyState`, `StepContext`: the threaded crowd simulation |
@@ -223,9 +228,9 @@ Each feature folder keeps its scene and main script at the top and splits the re
 | `data/` | `SkillStats`, `PlayerAttributes`, `words/` |
 | `core/` | `AutoloadGame` (services), `TreeQuery`, `Score` |
 | `core/di/` | `DI`: the dependency container autoload (services and instantiable scenes) |
-| `core/combat/` | `Health`, `HitInfo`, `Damageable`, `HitReactive`, `TargetFinder` |
+| `core/combat/` | `Health`, `HitInfo`, `Damageable`, `Pushable`, `Tintable`, `TargetFinder` |
 | `core/spatial/` | `SpatialGrid` |
-| `core/physics/` | `BodyPhysics` (gravity and knockback, thread-safe), `Impulse` |
+| `core/physics/` | `BodyPhysics` (knockback velocity, updated each physics frame), `Impulse` |
 | `core/navigation/` | `NavPoints` (spawn spots), `SyncedNavigationRegion` (runtime rebake) |
 | `assets/shaders/` | `toon.gdshader`, `toon_light.gdshaderinc`, `outline.gdshader`: the matte cartoon look the player, enemies, ragdolls and toys share |
 | `spec/` | end-to-end specs; `spec/support/` holds `SceneSpec` and the VS Code runner |

@@ -1,13 +1,9 @@
 class_name PlayerAttributes
 extends Resource
 
-## The player's modifiers and currencies for a run: speed and jump velocity multipliers, extra jumps, experience and
-## gold.
-##
-## Levels follow experience_points: reaching level 2 costs experience_per_level, and every next level costs
-## experience_multiplier times the one before (100, 150, 225, ... with the defaults, so levels 2, 3 and 4 are reached
-## at 100, 250 and 475 total). The level stops at max_level. level_progress is how far the player is from the
-## current level to the next one, from 0 to 1, and stays 1 at max_level.
+## The player's modifiers and currencies for a run. Level 2 costs experience_per_level and each next level
+## experience_multiplier times the one before (levels 2, 3 and 4 at 100, 250 and 475 total with the defaults), up to
+## max_level. level_progress runs from 0 to 1 toward the next level and stays 1 at max_level.
 
 @export var speed: float = 5.0
 @export var speed_modifier: float = 1.0

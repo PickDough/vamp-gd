@@ -18,6 +18,6 @@ func _init(reward_skill: Skill, reward_upgrade: SkillUpgrade? = null) -> void:
 
 func apply(player: PlayerBody) -> void:
 	if upgrade != null:
-		player.add_skill_upgrade(skill, upgrade)
+		player.skills.add_skill_upgrade(skill, upgrade)
 	else:
-		player.add_skill(skill)
+		player.skills.add_skill(skill)

@@ -22,7 +22,6 @@ func spec() -> void:
 						return
 					clear_enemies(run)
 					var health := TreeQuery.find_under(player, Health) as Health
-					var timer := TreeQuery.find_under(player, Invulnerability) as Invulnerability
 					var region := run.map.navigation_region.get_rid()
 					var start := NavigationServer3D.region_get_closest_point(
 						region,
@@ -42,7 +41,7 @@ func spec() -> void:
 					if not await wait_until(hurt, "the enemy reaches and hurts the player", CONTACT_TIMEOUT):
 						return
 					expect(health.current).to(eq(health.max_health - damage))
-					expect(player._is_invulnerable).to(be_true())
+					expect(health.is_invulnerable).to(be_true())
 					var hit_distance := horizontal_distance(player, enemy)
 
 					await wait_seconds(KNOCKBACK_SECONDS)
@@ -55,9 +54,9 @@ func spec() -> void:
 
 					var hurt_again := func() -> bool:
 						return health.current < health.max_health - damage
-					var window := timer.wait_time
+					var window := health.invulnerability_duration
 					var almost_over := func() -> bool:
-						return timer.time_left < KNOCKBACK_SECONDS
+						return health._invulnerable_time_left < KNOCKBACK_SECONDS
 					if not await wait_until(almost_over, "the invulnerability is about to end", window):
 						return
 					expect(health.current).to(eq(health.max_health - damage))
