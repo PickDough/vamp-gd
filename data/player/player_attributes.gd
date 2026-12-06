@@ -5,6 +5,9 @@ extends Resource
 ## experience_multiplier times the one before (levels 2, 3 and 4 at 100, 250 and 475 total with the defaults), up to
 ## max_level. level_progress runs from 0 to 1 toward the next level and stays 1 at max_level.
 
+@export var stamina: int = 3
+@export var stamina_cooldown: float = 3.0
+
 @export var speed: float = 5.0
 @export var speed_modifier: float = 1.0
 

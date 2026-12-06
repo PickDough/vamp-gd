@@ -1,0 +1,32 @@
+[gd_scene load_steps=5 format=3 uid="uid://cps8jb6qqv2wd"]
+
+[ext_resource type="Script" uid="uid://c26segeryn2ok" path="res://ui/ingame_ui/stamina/stamina_bar.gd" id="1_oxyva"]
+[ext_resource type="Shader" uid="uid://c7nfgnnm8jbn2" path="res://ui/ingame_ui/stamina/stamina_bar.gdshader" id="1_vmtsi"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_oxyva"]
+render_priority = 0
+shader = ExtResource("1_vmtsi")
+shader_parameter/circle_Y_offset = -1.5
+shader_parameter/width = 0.08
+shader_parameter/outline_width = 0.02
+shader_parameter/segment_count = 4
+shader_parameter/full_segment_angle = 35.0
+shader_parameter/segment_gap = 0.5
+shader_parameter/outline_segment_angle = 0.6
+shader_parameter/alpha = 0.9
+shader_parameter/color = Color(0.3826546, 0.75674886, 0.84769654, 1)
+shader_parameter/outline_color = Color(0.24050274, 0.14685014, 0.671385, 1)
+shader_parameter/progress = 99.9999977648
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_8me2t"]
+material = SubResource("ShaderMaterial_oxyva")
+size = Vector2(2.6666667, 2)
+orientation = 2
+
+[node name="StaminaBar" type="Node3D"]
+script = ExtResource("1_oxyva")
+stamina = 4
+size = 3.0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+mesh = SubResource("PlaneMesh_8me2t")

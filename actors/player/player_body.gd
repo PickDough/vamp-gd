@@ -66,6 +66,12 @@ var current_health: float:
 var max_health: float:
 	get:
 		return _health.max_health
+var current_stamina_percent: float = 100.0:
+	set(value):
+		current_stamina_percent = clampf(value, 0.0, 100.0)
+var current_stamina: int:
+	get:
+		return floor(current_stamina_percent / 100.0 * player_attributes.stamina)
 
 var _last_floor_height: float = NAN
 var _air_jumps_left: int = 0
@@ -96,6 +102,7 @@ func _physics_process(delta: float) -> void:
 	if not _is_in_physics_space():
 		return
 
+	current_stamina_percent += (100.0 / player_attributes.stamina) / player_attributes.stamina_cooldown * delta
 	var intent := _read_intent()
 	_act_on(intent)
 	velocity = _next_velocity(intent, delta)
@@ -134,9 +141,11 @@ func _read_intent() -> PlayerIntent:
 func _act_on(intent: PlayerIntent) -> void:
 	if is_on_floor():
 		_air_jumps_left = player_attributes.extra_jumps_count
-	if intent.jump:
+	if intent.jump and _has_stamina():
+		_spend_stamina()
 		_jump(intent.direction)
-	if intent.slide:
+	if intent.slide and _has_stamina():
+		_spend_stamina()
 		_start_slide(intent.direction)
 
 
@@ -252,3 +261,11 @@ func _check_fall() -> void:
 func _on_health_died(_hit: HitInfo) -> void:
 	set_physics_process(false)
 	died.emit()
+
+
+func _spend_stamina() -> void:
+	current_stamina_percent -= 100.0 / player_attributes.stamina
+
+
+func _has_stamina() -> bool:
+	return current_stamina >= 1
