@@ -1,6 +1,9 @@
 @tool
 extends Node3D
 
+## The stamina bar over the player: a plane whose shader draws one segment per point of stamina and how full the
+## current segment is. It follows the player's stamina in game and previews its export values in the editor.
+
 @export var stamina: int = 3:
 	set(value):
 		stamina = value
@@ -35,7 +38,8 @@ func _process(_delta: float) -> void:
 func _update() -> void:
 	if not stamina_bar:
 		return
-	var mesh = stamina_bar.mesh as PlaneMesh
-	mesh.size = Vector2(4.0/3.0 * size, size)
-	stamina_bar.get_active_material(0).set_shader_parameter("segment_count", stamina)
-	stamina_bar.get_active_material(0).set_shader_parameter("progress", progress)
+	var mesh := stamina_bar.mesh as PlaneMesh
+	mesh.size = Vector2(4.0 / 3.0 * size, size)
+	var material := stamina_bar.get_active_material(0) as ShaderMaterial
+	material.set_shader_parameter("segment_count", stamina)
+	material.set_shader_parameter("progress", progress)

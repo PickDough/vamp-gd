@@ -17,7 +17,7 @@ void fragment() {
 
     // Calculate the grid position based on the adjusted UV and grid size
     vec2 grid_pos = floor(adjusted_uv * grid_size);
-	
+
 
     // Use mod to alternate between color1 and color2
     float checker = mod(grid_pos.x + grid_pos.y, 2.0);
