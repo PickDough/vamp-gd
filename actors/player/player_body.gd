@@ -54,6 +54,7 @@ const SPEED_EPSILON := 0.01
 @export var fall_death_distance: float = 20.0
 
 var experience: PlayerExperience
+var flow: PlayerFlow
 
 var accepts_input: bool = true
 var is_close_to_floor: bool:  # lint-ignore: private-member
@@ -69,7 +70,8 @@ var max_health: float:
 var current_stamina_percent: float = 100.0:
 	set(value):
 		current_stamina_percent = clampf(value, 0.0, 100.0)
-var current_stamina: int:
+
+var _current_stamina: int:
 	get:
 		return floor(current_stamina_percent / 100.0 * player_attributes.stamina)
 
@@ -87,6 +89,7 @@ func _enter_tree() -> void:
 	if not is_node_ready():
 		player_attributes = player_attributes.duplicate()
 		experience = PlayerExperience.new(player_attributes)
+		flow = PlayerFlow.new(player_attributes)
 	DI.register(self, PlayerBody)
 
 
@@ -111,6 +114,7 @@ func _physics_process(delta: float) -> void:
 		_turn_toward(facing, delta)
 
 	_move()
+	flow.tick(delta, _horizontal_speed(), not is_on_floor())
 	_check_fall()
 
 
@@ -153,11 +157,13 @@ func _jump(direction: Vector3) -> void:
 	if is_on_floor():
 		is_sliding = false
 		velocity.y = player_attributes.jump_velocity
+		flow.record(PlayerFlow.Move.JUMP)
 	elif _air_jumps_left > 0:
 		_air_jumps_left -= 1
 		var horizontal := direction * player_attributes.speed
 		velocity = Vector3(horizontal.x, player_attributes.jump_velocity, horizontal.z)
 		air_jumped.emit()
+		flow.record(PlayerFlow.Move.AIR_JUMP)
 
 
 func _start_slide(direction: Vector3) -> void:
@@ -167,6 +173,7 @@ func _start_slide(direction: Vector3) -> void:
 	is_sliding = true
 	var speed := maxf(player_attributes.speed * slide_peak_speed_multiplier, _horizontal_speed())
 	velocity = Vector3(direction.x * speed, velocity.y, direction.z * speed)
+	flow.record(PlayerFlow.Move.SLIDE)
 
 
 func _next_velocity(intent: PlayerIntent, delta: float) -> Vector3:
@@ -268,4 +275,4 @@ func _spend_stamina() -> void:
 
 
 func _has_stamina() -> bool:
-	return current_stamina >= 1
+	return _current_stamina >= 1

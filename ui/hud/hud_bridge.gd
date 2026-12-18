@@ -1,15 +1,16 @@
 class_name HudBridge
 extends Control
 
-## Root of the HUD: holds the health bar, the experience bar, the gold label and the skill bar, and keeps them in step
-## with the player it takes from DI, starting from the player's health, level and skills when it is ready. Add it
-## after the player.
+## Root of the HUD: holds the health bar, the experience bar, the gold label, the flow panel and the skill bar, and
+## keeps them in step with the player it takes from DI, starting from the player's health, level and skills when it is
+## ready. Add it after the player.
 
 var _player: PlayerBody
 
 @onready var health_bar: HealthBar = TreeQuery.must_find_under(self, HealthBar)
 @onready var experience_bar: ExperienceBar = TreeQuery.must_find_under(self, ExperienceBar)
 @onready var gold_label: GoldLabel = TreeQuery.must_find_under(self, GoldLabel)
+@onready var flow_panel: FlowPanel = TreeQuery.must_find_under(self, FlowPanel)
 @onready var skill_bar: SkillBar = TreeQuery.must_find_under(self, SkillBar)
 
 
@@ -25,6 +26,7 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	_update_health(_player.current_health, _player.max_health)
 	_show_experience()
+	flow_panel.flow = _player.flow
 	for skill in _player.skills.skills:
 		skill_bar.add_skill(skill)
 

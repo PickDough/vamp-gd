@@ -1,0 +1,81 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/hud/flow/flow_panel.gd" id="1_flow"]
+
+[node name="FlowPanel" type="PanelContainer"]
+custom_minimum_size = Vector2(220, 0)
+offset_right = 220.0
+offset_bottom = 60.0
+mouse_filter = 2
+script = ExtResource("1_flow")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 6
+
+[node name="Rows" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+
+[node name="Header" type="HBoxContainer" parent="Margin/Rows"]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="Margin/Rows/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "FLOW"
+
+[node name="SpeedLabel" type="Label" parent="Margin/Rows/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "0.0 u/s"
+horizontal_alignment = 2
+
+[node name="Combo" type="VBoxContainer" parent="Margin/Rows"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="Total" type="HBoxContainer" parent="Margin/Rows/Combo"]
+layout_mode = 2
+
+[node name="PointsLabel" type="Label" parent="Margin/Rows/Combo/Total"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 32
+text = "0"
+
+[node name="MultiplierLabel" type="Label" parent="Margin/Rows/Combo/Total"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "×1.00"
+
+[node name="MeterBar" type="ProgressBar" parent="Margin/Rows/Combo"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+mouse_filter = 2
+max_value = 1.0
+step = 0.001
+value = 1.0
+show_percentage = false
+
+[node name="BreakdownLabel" type="Label" parent="Margin/Rows/Combo"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "VARIETY +0.00  TIME +0.00  SPEED ×1.0"
+
+[node name="Entries" type="GridContainer" parent="Margin/Rows/Combo"]
+unique_name_in_owner = true
+layout_mode = 2
+columns = 2
+
+[node name="ScoreLabel" type="Label" parent="Margin/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "SCORE 0"

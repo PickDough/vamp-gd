@@ -28,6 +28,22 @@ extends Resource
 
 @export var skill_limit: int = 4
 
+@export_group("Flow", "flow_")
+@export var flow_jump_points: float = 100.0
+@export var flow_air_jump_points: float = 150.0
+@export var flow_slide_points: float = 150.0
+@export var flow_air_time_points_per_second: float = 60.0
+@export var flow_meter_seconds: float = 2.5
+@export var flow_full_speed_multiplier: float = 3.0
+@export var flow_min_drain_factor: float = 0.15
+@export var flow_drain_doubling_points: float = 5000.0
+@export var flow_variety_bonus_per_move: float = 0.25
+@export var flow_time_bonus_per_second: float = 0.03
+@export var flow_max_time_bonus: float = 1.0
+@export var flow_max_speed_bonus: float = 0.5
+@export var flow_entry_seconds: float = 2.0
+@export var flow_entry_fade_seconds: float = 0.5
+
 var level: int:
 	get:
 		var reached := 1
