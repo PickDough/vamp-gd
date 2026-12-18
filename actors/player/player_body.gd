@@ -13,6 +13,7 @@ signal health_changed(health: float, max_health: float)
 @warning_ignore("unused_signal")
 signal gold_gained(gold: int)
 signal air_jumped
+signal not_enough_stamina
 
 enum MoveState {
 	GROUND,
@@ -71,7 +72,8 @@ var current_stamina_percent: float = 100.0:
 		current_stamina_percent = clampf(value, 0.0, 100.0)
 var current_stamina: int:
 	get:
-		return floor(current_stamina_percent / 100.0 * player_attributes.stamina)
+		var filled := current_stamina_percent * float(player_attributes.stamina) / 100.0
+		return mini(player_attributes.stamina, floori(filled + 0.001))
 
 var _last_floor_height: float = NAN
 var _air_jumps_left: int = 0
@@ -141,12 +143,18 @@ func _read_intent() -> PlayerIntent:
 func _act_on(intent: PlayerIntent) -> void:
 	if is_on_floor():
 		_air_jumps_left = player_attributes.extra_jumps_count
-	if intent.jump and _has_stamina():
-		_spend_stamina()
+	if intent.jump and _can_jump() and _spend_stamina():
 		_jump(intent.direction)
-	if intent.slide and _has_stamina():
-		_spend_stamina()
+	if intent.slide and _can_slide(intent.direction) and _spend_stamina():
 		_start_slide(intent.direction)
+
+
+func _can_jump() -> bool:
+	return is_on_floor() or _air_jumps_left > 0
+
+
+func _can_slide(direction: Vector3) -> bool:
+	return not is_sliding and direction.length() >= DIRECTION_EPSILON
 
 
 func _jump(direction: Vector3) -> void:
@@ -161,9 +169,6 @@ func _jump(direction: Vector3) -> void:
 
 
 func _start_slide(direction: Vector3) -> void:
-	if is_sliding or direction.length() < DIRECTION_EPSILON:
-		return
-
 	is_sliding = true
 	var speed := maxf(player_attributes.speed * slide_peak_speed_multiplier, _horizontal_speed())
 	velocity = Vector3(direction.x * speed, velocity.y, direction.z * speed)
@@ -263,9 +268,10 @@ func _on_health_died(_hit: HitInfo) -> void:
 	died.emit()
 
 
-func _spend_stamina() -> void:
-	current_stamina_percent -= 100.0 / player_attributes.stamina
+func _spend_stamina() -> bool:
+	if current_stamina < 1:
+		not_enough_stamina.emit()
+		return false
 
-
-func _has_stamina() -> bool:
-	return current_stamina >= 1
+	current_stamina_percent -= 100.0 / float(player_attributes.stamina)
+	return true
