@@ -30,6 +30,10 @@ static func of(
 	return _cache[key]
 
 
+static func clear_cache() -> void:
+	_cache.clear()
+
+
 func _init(model_scene: PackedScene, animation: StringName, model_transform: Transform3D, host: Node) -> void:
 	var model := model_scene.instantiate() as Node3D
 	host.add_child(model)
