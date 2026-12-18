@@ -1,0 +1,45 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://world/test_maps/map_explorer/map_explorer.gd" id="1_script"]
+[ext_resource type="Theme" uid="uid://rei6snss6xx7" path="res://ui/theme.tres" id="2_theme"]
+
+[node name="MapExplorer" type="Node"]
+script = ExtResource("1_script")
+
+[node name="Menu" type="CanvasLayer" parent="."]
+
+[node name="Background" type="ColorRect" parent="Menu"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.07, 0.06, 0.09, 1)
+
+[node name="Center" type="CenterContainer" parent="Menu"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+
+[node name="Column" type="VBoxContainer" parent="Menu/Center"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Menu/Center/Column"]
+layout_mode = 2
+text = "Test maps"
+horizontal_alignment = 1
+
+[node name="MapList" type="VBoxContainer" parent="Menu/Center/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Hint" type="Label" parent="Menu/Center/Column"]
+modulate = Color(1, 1, 1, 0.5)
+layout_mode = 2
+text = "Esc > Quit to main menu returns here"
+horizontal_alignment = 1

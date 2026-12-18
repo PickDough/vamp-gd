@@ -1,8 +1,0 @@
-[gd_scene load_steps=3 format=3]
-
-[ext_resource type="PackedScene" path="res://run/run.tscn" id="1_run"]
-[ext_resource type="PackedScene" path="res://world/test_maps/grind_test_map.tscn" id="2_map"]
-
-[node name="GrindTestRun" instance=ExtResource("1_run")]
-default_skill = null
-map_scene = ExtResource("2_map")

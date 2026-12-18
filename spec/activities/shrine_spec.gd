@@ -1,11 +1,12 @@
 extends SceneSpec
 
 const FILL_TIMEOUT := 3.0
-const ACTIVATE_TIMEOUT := 10.0
+const ACTIVATE_TIMEOUT := 15.0
 const PARTIAL_PROGRESS := 0.3
 const DRAIN_WAIT := 0.2
 const AFTER_ACTIVATION_WAIT := 0.5
 const AWAY_OFFSET := Vector3(30.0, 0.0, 0.0)
+const SLOW_ACTIVATION := 4.0
 
 
 func spec() -> void:
@@ -21,6 +22,7 @@ func spec() -> void:
 						return
 					clear_enemies(run)
 					var shrine := find(Shrine) as Shrine
+					shrine.time_to_activate = SLOW_ACTIVATION
 					var progress := func() -> float:
 						return shrine._shader.get_shader_parameter("progress")
 					var activations: Array[int] = [0]
@@ -28,7 +30,7 @@ func spec() -> void:
 						func() -> void:
 							activations[0] += 1,
 					)
-					var away := player.global_position + AWAY_OFFSET
+					var away := shrine.global_position + AWAY_OFFSET
 					expect(progress.call()).to(be_close_to(0.0, 0.001))
 
 					_place(player, shrine.global_position + Vector3.UP)

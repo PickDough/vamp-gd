@@ -218,7 +218,7 @@ Each feature folder keeps its scene and main script at the top and splits the re
 | `world/map/void/` | `fog_sea.gdshader` (fog layers under the map), `FloatingToys` + `toy.gdshader` (shapes in the void) |
 | `world/spawning/` | `EnemySpawner`, `SpawnScenario` |
 | `world/parkour/` | Movement geometry: `ParkourWall` (walls layer), `GrindRail` (rails layer, curve offset helpers), `GridSurface` (grids layer, speed and friction data) |
-| `world/test_maps/` | Wall and grind test maps (`Map` with no letter and a `PlayerSpawn`), and `*_test_run.tscn` to play them with F6 |
+| `world/test_maps/` | Wall and grind test maps (`Map` with no letter and a `PlayerSpawn`); `map_explorer/`: dev-only `MapExplorer` (F6) lists every `*_map.tscn` here and plays the picked one |
 | `actors/player/` | `PlayerBody` (movement and knockback), `PlayerIntent`, `PlayerCamera` (isometric follow camera, configured on `player_camera.tscn`), and its components: `PlayerModel` (on the model scene: hit flash, blink, outline bounds), `ContactDamage` |
 | `actors/player/materials/` | the player's toon materials (`body`, `head`, `limbs`, `hands`) and their shared light-blue `outline` pass |
 | `actors/enemies/` | `Enemy`, `EnemyModel`, `enemy_a.tscn` |
