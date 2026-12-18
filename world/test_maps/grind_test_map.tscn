@@ -1,0 +1,258 @@
+[gd_scene load_steps=21 format=3]
+
+[ext_resource type="Script" path="res://world/map/map.gd" id="1_uc6h5"]
+[ext_resource type="Material" path="res://world/map/void/fog_sea.tres" id="2_hq4p8"]
+[ext_resource type="Script" path="res://core/navigation/synced_navigation_region.gd" id="3_2mhm3"]
+[ext_resource type="Material" path="res://world/map/floor/checker_floor.tres" id="4_comrq"]
+[ext_resource type="PackedScene" path="res://world/parkour/grind_rail/grind_rail.tscn" id="5_7mu3e"]
+[ext_resource type="Material" path="res://world/test_maps/materials/platform.tres" id="6_bm8e1"]
+[ext_resource type="PackedScene" path="res://world/parkour/grid/grid_surface.tscn" id="7_afon0"]
+[ext_resource type="Script" path="res://world/map/void/floating_toys.gd" id="8_sec7h"]
+[ext_resource type="PackedScene" path="res://world/spawning/enemy_spawner.tscn" id="9_6g7ml"]
+[ext_resource type="Script" path="res://world/spawning/spawn_scenario.gd" id="10_4hmx3"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_ji2gc"]
+size = Vector2(900, 900)
+
+[sub_resource type="NavigationMesh" id="NavigationMesh_v7sbt"]
+geometry_parsed_geometry_type = 1
+cell_height = 0.03
+border_size = 1.0
+agent_max_climb = 0.24
+
+[sub_resource type="Curve3D" id="Curve3D_8regk"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0.8, 26, 0, 0, 0, 0, 0, 0, 0, 0.8, -14),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="Curve3D_wix1a"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 5.8, 22, 0, 0, 0, 0, 0, 0, 0, 0.8, -8),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="Curve3D_qge81"]
+_data = {
+"points": PackedVector3Array(0, 0, 6, 0, 0, -6, -4, 0.8, 26, 0, 0, 6, 0, 0, -6, 6, 0.8, 12, 0, 0, 6, 0, 0, -6, -4, 0.8, -2, 0, 0, 6, 0, 0, -6, 6, 0.8, -14),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="Curve3D" id="Curve3D_4myaf"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 2.4, 16, 0, 0, 0, 0, 0, 0, 0, 2.4, -14),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="Curve3D_admr0"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -3, 0.8, 4, 0, 0, 0, 0, 0, 0, -3, 0.8, -10),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="Curve3D_7cojj"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 3, 0.8, 4, 0, 0, 0, 0, 0, 0, 3, 0.8, -10),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="Curve3D_g1mbx"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 12, 0.8, 4, 0, 0, 0, 0, 0, 0, 12, 0.8, -3),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="Curve3D_xi48t"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 12, 0.8, -7, 0, 0, 0, 0, 0, 0, 12, 0.8, -14),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[node name="GrindTestMap" type="Node3D" node_paths=PackedStringArray("player_spawn")]
+script = ExtResource("1_uc6h5")
+letter = ""
+player_spawn = NodePath("PlayerSpawn")
+
+[node name="VoxelGI" type="VoxelGI" parent="."]
+size = Vector3(160, 60, 160)
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.81915206, 0.50643796, -0.26927787, 0, 0.4694716, 0.88294756, 0.57357645, -0.72326833, 0.38456863, 0, 40, 0)
+light_color = Color(1, 0.98, 0.95, 1)
+light_energy = 1.1
+light_angular_distance = 1.0
+shadow_enabled = true
+shadow_bias = 0.05
+shadow_normal_bias = 1.0
+directional_shadow_mode = 1
+directional_shadow_split_1 = 0.25
+directional_shadow_max_distance = 80.0
+
+[node name="FogSeaNear" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3, 0)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("PlaneMesh_ji2gc")
+surface_material_override/0 = ExtResource("2_hq4p8")
+
+[node name="FogSeaFar" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.7648422, 0, 0.64421767, 0, 1, 0, -0.64421767, 0, 0.7648422, 0, -7, 0)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("PlaneMesh_ji2gc")
+surface_material_override/0 = ExtResource("2_hq4p8")
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("NavigationMesh_v7sbt")
+script = ExtResource("3_2mhm3")
+
+[node name="TextMesh" type="MeshInstance3D" parent="NavigationRegion3D"]
+
+[node name="Floor" type="CSGBox3D" parent="NavigationRegion3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+use_collision = true
+size = Vector3(90, 1, 110)
+material = ExtResource("4_comrq")
+
+[node name="Straight" type="Node3D" parent="NavigationRegion3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, 10)
+
+[node name="Sign" type="Label3D" parent="NavigationRegion3D/Straight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 30)
+pixel_size = 0.022
+billboard = 2
+outline_modulate = Color(0.1, 0.1, 0.12, 1)
+text = "Straight rail"
+font_size = 96
+outline_size = 24
+
+[node name="Rail" parent="NavigationRegion3D/Straight" instance=ExtResource("5_7mu3e")]
+curve = SubResource("Curve3D_8regk")
+
+[node name="Downhill" type="Node3D" parent="NavigationRegion3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, 10)
+
+[node name="Sign" type="Label3D" parent="NavigationRegion3D/Downhill"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.6, 30)
+pixel_size = 0.022
+billboard = 2
+outline_modulate = Color(0.1, 0.1, 0.12, 1)
+text = "Downhill rail"
+font_size = 96
+outline_size = 24
+
+[node name="Platform" type="CSGBox3D" parent="NavigationRegion3D/Downhill"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 26)
+use_collision = true
+size = Vector3(6, 5, 6)
+material = ExtResource("6_bm8e1")
+
+[node name="Ramp" type="CSGBox3D" parent="NavigationRegion3D/Downhill"]
+transform = Transform3D(1, 0, 0, 0, 0.94551855, -0.32556814, 0, 0.32556814, 0.94551855, 0, 2.1, 35.6)
+use_collision = true
+size = Vector3(6, 1, 14)
+material = ExtResource("6_bm8e1")
+
+[node name="Rail" parent="NavigationRegion3D/Downhill" instance=ExtResource("5_7mu3e")]
+curve = SubResource("Curve3D_wix1a")
+
+[node name="Curve" type="Node3D" parent="NavigationRegion3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 10)
+
+[node name="Sign" type="Label3D" parent="NavigationRegion3D/Curve"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 30)
+pixel_size = 0.022
+billboard = 2
+outline_modulate = Color(0.1, 0.1, 0.12, 1)
+text = "S-curve rail"
+font_size = 96
+outline_size = 24
+
+[node name="Rail" parent="NavigationRegion3D/Curve" instance=ExtResource("5_7mu3e")]
+curve = SubResource("Curve3D_qge81")
+
+[node name="Kicker" type="Node3D" parent="NavigationRegion3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 0, 10)
+
+[node name="Sign" type="Label3D" parent="NavigationRegion3D/Kicker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 30)
+pixel_size = 0.022
+billboard = 2
+outline_modulate = Color(0.1, 0.1, 0.12, 1)
+text = "Kicker to high rail"
+font_size = 96
+outline_size = 24
+
+[node name="Kicker" type="CSGBox3D" parent="NavigationRegion3D/Kicker"]
+transform = Transform3D(1, 0, 0, 0, 0.9702957, -0.2419219, 0, 0.2419219, 0.9702957, 0, 0.55, 22)
+use_collision = true
+size = Vector3(3, 0.5, 5)
+material = ExtResource("6_bm8e1")
+
+[node name="Rail" parent="NavigationRegion3D/Kicker" instance=ExtResource("5_7mu3e")]
+curve = SubResource("Curve3D_4myaf")
+
+[node name="Transfer" type="Node3D" parent="NavigationRegion3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0, -20)
+
+[node name="Sign" type="Label3D" parent="NavigationRegion3D/Transfer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1.6, 7)
+pixel_size = 0.022
+billboard = 2
+outline_modulate = Color(0.1, 0.1, 0.12, 1)
+text = "Side transfer / inline gap"
+font_size = 96
+outline_size = 24
+
+[node name="RailLeft" parent="NavigationRegion3D/Transfer" instance=ExtResource("5_7mu3e")]
+curve = SubResource("Curve3D_admr0")
+
+[node name="RailRight" parent="NavigationRegion3D/Transfer" instance=ExtResource("5_7mu3e")]
+curve = SubResource("Curve3D_7cojj")
+
+[node name="RailGapA" parent="NavigationRegion3D/Transfer" instance=ExtResource("5_7mu3e")]
+curve = SubResource("Curve3D_g1mbx")
+
+[node name="RailGapB" parent="NavigationRegion3D/Transfer" instance=ExtResource("5_7mu3e")]
+curve = SubResource("Curve3D_xi48t")
+
+[node name="Grid" type="Node3D" parent="NavigationRegion3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, -34)
+
+[node name="Sign" type="Label3D" parent="NavigationRegion3D/Grid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 1.6, 9.5)
+pixel_size = 0.022
+billboard = 2
+outline_modulate = Color(0.1, 0.1, 0.12, 1)
+text = "Grid: flat / 15 / 30 deg"
+font_size = 96
+outline_size = 24
+
+[node name="GridFlat" parent="NavigationRegion3D/Grid" instance=ExtResource("7_afon0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.05, 0)
+size = Vector3(20, 0.1, 16)
+
+[node name="GridRamp15" parent="NavigationRegion3D/Grid" instance=ExtResource("7_afon0")]
+transform = Transform3D(0.9659258, -0.25881904, 0, 0.25881904, 0.9659258, 0, 0, 0, 1, 5.8, 1, 0)
+size = Vector3(8, 0.4, 16)
+
+[node name="GridBank30" parent="NavigationRegion3D/Grid" instance=ExtResource("7_afon0")]
+transform = Transform3D(0.8660254, -0.5, 0, 0.5, 0.8660254, 0, 0, 0, 1, 12, 3.3, 0)
+size = Vector3(6, 0.4, 16)
+
+[node name="FloatingToys" type="Node3D" parent="."]
+script = ExtResource("8_sec7h")
+
+[node name="EnemySpawner" parent="." instance=ExtResource("9_6g7ml")]
+spawn_scenarios = Array[ExtResource("10_4hmx3")]([])
+
+[node name="PlayerSpawn" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 49)

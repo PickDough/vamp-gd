@@ -42,9 +42,10 @@ func start_scene(path: String) -> Node:
 	return await _change_scene((load(path) as PackedScene).instantiate())
 
 
-func start_run(letter: String) -> Run:
+func start_run(letter: String, map_scene: PackedScene? = null) -> Run:
 	var run := DI.instantiate(Run) as Run
 	run.letter = letter
+	run.map_scene = map_scene
 	run.default_skill = null
 	await _change_scene(run)
 	await wait_for_player(run)

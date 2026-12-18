@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/toon.gdshader" id="1_2fckw"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_2fckw")
+shader_parameter/albedo = Color(0.3, 0.3, 0.34, 1)
+shader_parameter/shade_softness = null

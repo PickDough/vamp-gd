@@ -1,0 +1,32 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://world/parkour/grind_rail/grind_rail.gd" id="1_script"]
+[ext_resource type="Material" path="res://world/parkour/grind_rail/rail.tres" id="2_rail"]
+[ext_resource type="Material" path="res://world/parkour/grind_rail/rail_post.tres" id="3_post"]
+
+[sub_resource type="Curve3D" id="Curve3D_rail"]
+resource_local_to_scene = true
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0.8, 0, 0, 0, 0, 0, 0, 0, 0, 0.8, -10),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[node name="GrindRail" type="Path3D"]
+curve = SubResource("Curve3D_rail")
+script = ExtResource("1_script")
+post_material = ExtResource("3_post")
+
+[node name="Tube" type="CSGPolygon3D" parent="."]
+use_collision = true
+collision_layer = 64
+collision_mask = 0
+mode = 2
+path_node = NodePath("..")
+path_interval_type = 0
+path_interval = 0.25
+path_rotation = 2
+path_local = true
+material = ExtResource("2_rail")
+
+[node name="Posts" type="Node3D" parent="."]

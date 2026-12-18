@@ -9,7 +9,7 @@ How the game is organized and how its parts talk to each other. Code style lives
 main.tscn   root: switches between menu, run and game over
 ui/         screens/, hud/            talks to run through signals only
 run/        run.tscn                  one play session; builds and wires everything below
-world/      map/, spawning/           may use core, data, actors
+world/      map/, spawning/, parkour/ may use core, data, actors
 actors/     player/, enemies/         may use core, data
 skills/     slice/, …                 may use core, data
 data/       Resource classes + .tres  may use core
@@ -217,6 +217,8 @@ Each feature folder keeps its scene and main script at the top and splits the re
 | `world/map/floor/` | `checker.gdshader` and `checker_floor.tres`: the checkered letter |
 | `world/map/void/` | `fog_sea.gdshader` (fog layers under the map), `FloatingToys` + `toy.gdshader` (shapes in the void) |
 | `world/spawning/` | `EnemySpawner`, `SpawnScenario` |
+| `world/parkour/` | Movement geometry: `ParkourWall` (walls layer), `GrindRail` (rails layer, curve offset helpers), `GridSurface` (grids layer, speed and friction data) |
+| `world/test_maps/` | Wall and grind test maps (`Map` with no letter and a `PlayerSpawn`), and `*_test_run.tscn` to play them with F6 |
 | `actors/player/` | `PlayerBody` (movement and knockback), `PlayerIntent`, `PlayerCamera` (isometric follow camera, configured on `player_camera.tscn`), and its components: `PlayerModel` (on the model scene: hit flash, blink, outline bounds), `ContactDamage` |
 | `actors/player/materials/` | the player's toon materials (`body`, `head`, `limbs`, `hands`) and their shared light-blue `outline` pass |
 | `actors/enemies/` | `Enemy`, `EnemyModel`, `enemy_a.tscn` |

@@ -4,12 +4,13 @@ extends Node3D
 ## One play session: builds the map for a letter and spawns the player and the HUD, which find each other through DI.
 ## Emits finished when the player dies or quits. Its Score times it from the start. Popups and pausing go through
 ## `gameplay_ui`; the player ignores input while a popup is open, since menus share its keys. The player starts with
-## `default_skill`, if any.
+## `default_skill`, if any. `map_scene`, when set, replaces the letter's map (the movement test maps).
 
 signal finished
 
 @export var letter: String = "A"
 @export var default_skill: PackedScene? = null
+@export var map_scene: PackedScene? = null
 
 var map: Map
 var player: PlayerBody? = null
@@ -23,7 +24,7 @@ func _ready() -> void:
 	score = Score.new()
 	add_child(score)
 
-	map = Map.new_from_letter(letter)
+	map = Map.new_from_letter(letter) if map_scene == null else map_scene.instantiate() as Map
 	map.ready_for_player.connect(_on_map_ready_for_player)
 	add_child(map)
 

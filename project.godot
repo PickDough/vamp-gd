@@ -62,6 +62,9 @@ slide={
 3d_physics/layer_3="enemies"
 3d_physics/layer_4="player_attacks"
 3d_physics/layer_5="rigid_bodies"
+3d_physics/layer_6="walls"
+3d_physics/layer_7="rails"
+3d_physics/layer_8="grids"
 
 [navigation]
 

@@ -1,0 +1,278 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://world/map/map.gd" id="1_kshun"]
+[ext_resource type="Material" path="res://world/map/void/fog_sea.tres" id="2_ogsjp"]
+[ext_resource type="Script" path="res://core/navigation/synced_navigation_region.gd" id="3_65xhb"]
+[ext_resource type="Material" path="res://world/map/floor/checker_floor.tres" id="4_kbx3m"]
+[ext_resource type="PackedScene" path="res://world/parkour/wall/parkour_wall.tscn" id="5_dmkf7"]
+[ext_resource type="Material" path="res://world/test_maps/materials/platform.tres" id="6_ali4v"]
+[ext_resource type="Script" path="res://world/map/void/floating_toys.gd" id="7_hd5nn"]
+[ext_resource type="PackedScene" path="res://world/spawning/enemy_spawner.tscn" id="8_gjr18"]
+[ext_resource type="Script" path="res://world/spawning/spawn_scenario.gd" id="9_nn7ue"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_fod8a"]
+size = Vector2(900, 900)
+
+[sub_resource type="NavigationMesh" id="NavigationMesh_hxijf"]
+geometry_parsed_geometry_type = 1
+cell_height = 0.03
+border_size = 1.0
+agent_max_climb = 0.24
+
+[node name="WallTestMap" type="Node3D" node_paths=PackedStringArray("player_spawn")]
+script = ExtResource("1_kshun")
+letter = ""
+player_spawn = NodePath("PlayerSpawn")
+
+[node name="VoxelGI" type="VoxelGI" parent="."]
+size = Vector3(160, 60, 160)
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.81915206, 0.50643796, -0.26927787, 0, 0.4694716, 0.88294756, 0.57357645, -0.72326833, 0.38456863, 0, 40, 0)
+light_color = Color(1, 0.98, 0.95, 1)
+light_energy = 1.1
+light_angular_distance = 1.0
+shadow_enabled = true
+shadow_bias = 0.05
+shadow_normal_bias = 1.0
+directional_shadow_mode = 1
+directional_shadow_split_1 = 0.25
+directional_shadow_max_distance = 80.0
+
+[node name="FogSeaNear" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3, 0)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("PlaneMesh_fod8a")
+surface_material_override/0 = ExtResource("2_ogsjp")
+
+[node name="FogSeaFar" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.7648422, 0, 0.64421767, 0, 1, 0, -0.64421767, 0, 0.7648422, 0, -7, 0)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("PlaneMesh_fod8a")
+surface_material_override/0 = ExtResource("2_ogsjp")
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("NavigationMesh_hxijf")
+script = ExtResource("3_65xhb")
+
+[node name="TextMesh" type="MeshInstance3D" parent="NavigationRegion3D"]
+
+[node name="Floor" type="CSGBox3D" parent="NavigationRegion3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+use_collision = true
+size = Vector3(80, 1, 100)
+material = ExtResource("4_kbx3m")
+
+[node name="WallSlide" type="Node3D" parent="NavigationRegion3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, 24)
+
+[node name="Sign" type="Label3D" parent="NavigationRegion3D/WallSlide"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 6.5)
+pixel_size = 0.022
+billboard = 2
+outline_modulate = Color(0.1, 0.1, 0.12, 1)
+text = "Wall slide"
+font_size = 96
+outline_size = 24
+
+[node name="Wall" parent="NavigationRegion3D/WallSlide" instance=ExtResource("5_dmkf7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0)
+size = Vector3(8, 12, 1)
+
+[node name="Chimney" type="Node3D" parent="NavigationRegion3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 24)
+
+[node name="Sign" type="Label3D" parent="NavigationRegion3D/Chimney"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 6.5)
+pixel_size = 0.022
+billboard = 2
+outline_modulate = Color(0.1, 0.1, 0.12, 1)
+text = "Chimney (3 m)"
+font_size = 96
+outline_size = 24
+
+[node name="WallLeft" parent="NavigationRegion3D/Chimney" instance=ExtResource("5_dmkf7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 8, 0)
+size = Vector3(1, 16, 8)
+
+[node name="WallRight" parent="NavigationRegion3D/Chimney" instance=ExtResource("5_dmkf7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 8, 0)
+size = Vector3(1, 16, 8)
+
+[node name="LedgeClimb" type="Node3D" parent="NavigationRegion3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, 24)
+
+[node name="Sign" type="Label3D" parent="NavigationRegion3D/LedgeClimb"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 6.5)
+pixel_size = 0.022
+billboard = 2
+outline_modulate = Color(0.1, 0.1, 0.12, 1)
+text = "Wall jump to ledge"
+font_size = 96
+outline_size = 24
+
+[node name="Ledge" type="CSGBox3D" parent="NavigationRegion3D/LedgeClimb"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3, 0)
+use_collision = true
+size = Vector3(8, 6, 10)
+material = ExtResource("6_ali4v")
+
+[node name="Wall" parent="NavigationRegion3D/LedgeClimb" instance=ExtResource("5_dmkf7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 4.5, 0)
+size = Vector3(1, 9, 10)
+
+[node name="Corner" type="Node3D" parent="NavigationRegion3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0, 2)
+
+[node name="Sign" type="Label3D" parent="NavigationRegion3D/Corner"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 6.5)
+pixel_size = 0.022
+billboard = 2
+outline_modulate = Color(0.1, 0.1, 0.12, 1)
+text = "Corner"
+font_size = 96
+outline_size = 24
+
+[node name="WallBack" parent="NavigationRegion3D/Corner" instance=ExtResource("5_dmkf7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 6, -4)
+size = Vector3(9, 12, 1)
+
+[node name="WallSide" parent="NavigationRegion3D/Corner" instance=ExtResource("5_dmkf7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 6, -0.5)
+size = Vector3(1, 12, 8)
+
+[node name="Zigzag" type="Node3D" parent="NavigationRegion3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 6)
+
+[node name="Sign" type="Label3D" parent="NavigationRegion3D/Zigzag"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 4)
+pixel_size = 0.022
+billboard = 2
+outline_modulate = Color(0.1, 0.1, 0.12, 1)
+text = "Zigzag"
+font_size = 96
+outline_size = 24
+
+[node name="Wall1" parent="NavigationRegion3D/Zigzag" instance=ExtResource("5_dmkf7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 4, 0)
+size = Vector3(1, 8, 4)
+
+[node name="Wall2" parent="NavigationRegion3D/Zigzag" instance=ExtResource("5_dmkf7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 4.75, -4)
+size = Vector3(1, 9.5, 4)
+
+[node name="Wall3" parent="NavigationRegion3D/Zigzag" instance=ExtResource("5_dmkf7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 5.5, -8)
+size = Vector3(1, 11, 4)
+
+[node name="Wall4" parent="NavigationRegion3D/Zigzag" instance=ExtResource("5_dmkf7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 6.25, -12)
+size = Vector3(1, 12.5, 4)
+
+[node name="Wall5" parent="NavigationRegion3D/Zigzag" instance=ExtResource("5_dmkf7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 7, -16)
+size = Vector3(1, 14, 4)
+
+[node name="Angles" type="Node3D" parent="NavigationRegion3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, 2)
+
+[node name="Sign" type="Label3D" parent="NavigationRegion3D/Angles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 6.5)
+pixel_size = 0.022
+billboard = 2
+outline_modulate = Color(0.1, 0.1, 0.12, 1)
+text = "Tilted 0 / 10 / 25 / 40 deg"
+font_size = 96
+outline_size = 24
+
+[node name="Tilt0" parent="NavigationRegion3D/Angles" instance=ExtResource("5_dmkf7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 3.8, 0)
+size = Vector3(1, 8, 4)
+
+[node name="Tilt10" parent="NavigationRegion3D/Angles" instance=ExtResource("5_dmkf7")]
+transform = Transform3D(0.9848077, -0.17364818, 0, 0.17364818, 0.9848077, 0, 0, 0, 1, -2, 3.8, 0)
+size = Vector3(1, 8, 4)
+
+[node name="Tilt25" parent="NavigationRegion3D/Angles" instance=ExtResource("5_dmkf7")]
+transform = Transform3D(0.90630776, -0.42261827, 0, 0.42261827, 0.90630776, 0, 0, 0, 1, 2, 3.8, 0)
+size = Vector3(1, 8, 4)
+
+[node name="Tilt40" parent="NavigationRegion3D/Angles" instance=ExtResource("5_dmkf7")]
+transform = Transform3D(0.76604444, -0.6427876, 0, 0.6427876, 0.76604444, 0, 0, 0, 1, 6, 3.8, 0)
+size = Vector3(1, 8, 4)
+
+[node name="GapRun" type="Node3D" parent="NavigationRegion3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -22)
+
+[node name="Sign" type="Label3D" parent="NavigationRegion3D/GapRun"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 6.5)
+pixel_size = 0.022
+billboard = 2
+outline_modulate = Color(0.1, 0.1, 0.12, 1)
+text = "Gap with side wall"
+font_size = 96
+outline_size = 24
+
+[node name="Ramp" type="CSGBox3D" parent="NavigationRegion3D/GapRun"]
+transform = Transform3D(0.92718387, -0.37460658, 0, 0.37460658, 0.92718387, 0, 0, 0, 1, -15, 1.6, 0)
+use_collision = true
+size = Vector3(11, 1, 6)
+material = ExtResource("6_ali4v")
+
+[node name="PlatformStart" type="CSGBox3D" parent="NavigationRegion3D/GapRun"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 2, 0)
+use_collision = true
+size = Vector3(8, 4, 6)
+material = ExtResource("6_ali4v")
+
+[node name="PlatformEnd" type="CSGBox3D" parent="NavigationRegion3D/GapRun"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 2, 0)
+use_collision = true
+size = Vector3(8, 4, 6)
+material = ExtResource("6_ali4v")
+
+[node name="SideWall" parent="NavigationRegion3D/GapRun" instance=ExtResource("5_dmkf7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 5, -3.5)
+size = Vector3(14, 10, 1)
+
+[node name="Heights" type="Node3D" parent="NavigationRegion3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -40)
+
+[node name="Sign" type="Label3D" parent="NavigationRegion3D/Heights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 3)
+pixel_size = 0.022
+billboard = 2
+outline_modulate = Color(0.1, 0.1, 0.12, 1)
+text = "Wall heights 1 / 2 / 3 / 4 / 6 m"
+font_size = 96
+outline_size = 24
+
+[node name="Wall1m" parent="NavigationRegion3D/Heights" instance=ExtResource("5_dmkf7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.5, 0)
+size = Vector3(4, 1, 1)
+
+[node name="Wall2m" parent="NavigationRegion3D/Heights" instance=ExtResource("5_dmkf7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 1, 0)
+size = Vector3(4, 2, 1)
+
+[node name="Wall3m" parent="NavigationRegion3D/Heights" instance=ExtResource("5_dmkf7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+size = Vector3(4, 3, 1)
+
+[node name="Wall4m" parent="NavigationRegion3D/Heights" instance=ExtResource("5_dmkf7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 2, 0)
+size = Vector3(4, 4, 1)
+
+[node name="Wall6m" parent="NavigationRegion3D/Heights" instance=ExtResource("5_dmkf7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 3, 0)
+
+[node name="FloatingToys" type="Node3D" parent="."]
+script = ExtResource("7_hd5nn")
+
+[node name="EnemySpawner" parent="." instance=ExtResource("8_gjr18")]
+spawn_scenarios = Array[ExtResource("9_nn7ue")]([])
+
+[node name="PlayerSpawn" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 44)
