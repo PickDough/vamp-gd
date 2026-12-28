@@ -1,15 +1,15 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=24 format=3 uid="uid://bqpfbbvog4bu3"]
 
-[ext_resource type="Script" path="res://world/map/map.gd" id="1_uc6h5"]
+[ext_resource type="Script" uid="uid://ch3l3m8fy4lkn" path="res://world/map/map.gd" id="1_uc6h5"]
 [ext_resource type="Material" path="res://world/map/void/fog_sea.tres" id="2_hq4p8"]
-[ext_resource type="Script" path="res://core/navigation/synced_navigation_region.gd" id="3_2mhm3"]
+[ext_resource type="Script" uid="uid://bdp1mbdlin6us" path="res://core/navigation/synced_navigation_region.gd" id="3_2mhm3"]
 [ext_resource type="Material" path="res://world/map/floor/checker_floor.tres" id="4_comrq"]
-[ext_resource type="PackedScene" path="res://world/parkour/grind_rail/grind_rail.tscn" id="5_7mu3e"]
+[ext_resource type="PackedScene" uid="uid://bu1vxg1gdlbeq" path="res://world/parkour/grind_rail/grind_rail.tscn" id="5_7mu3e"]
 [ext_resource type="Material" path="res://world/test_maps/materials/platform.tres" id="6_bm8e1"]
 [ext_resource type="PackedScene" path="res://world/parkour/grid/grid_surface.tscn" id="7_afon0"]
-[ext_resource type="Script" path="res://world/map/void/floating_toys.gd" id="8_sec7h"]
-[ext_resource type="PackedScene" path="res://world/spawning/enemy_spawner.tscn" id="9_6g7ml"]
-[ext_resource type="Script" path="res://world/spawning/spawn_scenario.gd" id="10_4hmx3"]
+[ext_resource type="Script" uid="uid://baid58hub6boo" path="res://world/map/void/floating_toys.gd" id="8_sec7h"]
+[ext_resource type="PackedScene" uid="uid://bgow2w1q4rsg6" path="res://world/spawning/enemy_spawner.tscn" id="9_6g7ml"]
+[ext_resource type="Script" uid="uid://g56sk1sio1ge" path="res://world/spawning/spawn_scenario.gd" id="10_4hmx3"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_ji2gc"]
 size = Vector2(900, 900)
@@ -75,6 +75,28 @@ _data = {
 "tilts": PackedFloat32Array(0, 0)
 }
 point_count = 2
+
+[sub_resource type="Curve3D" id="Curve3D_Vortex"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, -2, -1.5, 0.8, 26, -0.305, 0, 0.75, 0.305, 0, -0.75, 0, 0.8, 21, -0.21567, -0.21567, 0.75, 0.21567, 0.21567, -0.75, 0.81317, 1.13683, 18.75, 0, -0.305, 0.75, 0, 0.305, -0.75, 1.15, 1.95, 16.5, 0.21567, -0.21567, 0.75, -0.21567, 0.21567, -0.75, 0.81317, 2.76317, 14.25, 0.305, 0, 0.75, -0.305, 0, -0.75, 0, 3.1, 12, 0.21567, 0.21567, 0.75, -0.21567, -0.21567, -0.75, -0.81317, 2.76317, 9.75, 0, 0.305, 0.75, 0, -0.305, -0.75, -1.15, 1.95, 7.5, -0.21567, 0.21567, 0.75, 0.21567, -0.21567, -0.75, -0.81317, 1.13683, 5.25, -0.305, 0, 0.75, 0.305, 0, -0.75, 0, 0.8, 3, -0.21567, -0.21567, 0.75, 0.21567, 0.21567, -0.75, 0.81317, 1.13683, 0.75, 0, -0.305, 0.75, 0, 0.305, -0.75, 1.15, 1.95, -1.5, 0.21567, -0.21567, 0.75, -0.21567, 0.21567, -0.75, 0.81317, 2.76317, -3.75, 0.305, 0, 0.75, -0.305, 0, -0.75, 0, 3.1, -6, 0.21567, 0.21567, 0.75, -0.21567, -0.21567, -0.75, -0.81317, 2.76317, -8.25, 0, 0.305, 0.75, 0, -0.305, -0.75, -1.15, 1.95, -10.5, -0.21567, 0.21567, 0.75, 0.21567, -0.21567, -0.75, -0.81317, 1.13683, -12.75, -0.305, 0, 0.75, 0.305, 0, -0.75, 0, 0.8, -15, 0, 0, 2, 0, 0, 0, 1.5, 0.8, -20),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 19
+
+[sub_resource type="Curve3D" id="Curve3D_Wavy"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0.8, 26, 0, 0, 2, 0, 0, -2, 0, 0.8, 20, 0, 0, 2.3, 0, 0, -2.3, 0, 2.1, 14, 0, 0, 2.3, 0, 0, -2.3, 0, 0.8, 7, 0, 0, 2.3, 0, 0, -2.3, 0, 2.35, 0, 0, 0, 2.3, 0, 0, -2.3, 0, 0.8, -7, 0, 0, 0, 0, 0, 0, 0, 0.8, -14),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 7
+
+[sub_resource type="Curve3D" id="Curve3D_Coil"]
+bake_interval = 0.1
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, -3, -4, 13.3, 22, 0, 0, 3, 0, 0, -4, -4, 13.3, 14, 0, 0, 4, 0, 0, -2.2, -4, 0.8, -3, -2.2, 0, 0.385, 0.63652, 0, -0.11667, 0, 0.8, -7, -0.45009, -0.45009, 0.11667, 0.45009, 0.45009, -0.11667, 1.69706, 1.50294, -7.35, 0, -0.63652, 0.11667, 0, 0.63652, -0.11667, 2.4, 3.2, -7.7, 0.45009, -0.45009, 0.11667, -0.45009, 0.45009, -0.11667, 1.69706, 4.89706, -8.05, 0.63652, 0, 0.11667, -0.63652, 0, -0.11667, 0, 5.6, -8.4, 0.45009, 0.45009, 0.11667, -0.45009, -0.45009, -0.11667, -1.69706, 4.89706, -8.75, 0, 0.63652, 0.11667, 0, -0.63652, -0.11667, -2.4, 3.2, -9.1, -0.45009, 0.45009, 0.11667, 0.45009, -0.45009, -0.11667, -1.69706, 1.50294, -9.45, -0.63652, 0, 0.11667, 0.63652, 0, -0.11667, 0, 0.8, -9.8, -0.45009, -0.45009, 0.11667, 0.45009, 0.45009, -0.11667, 1.69706, 1.50294, -10.15, 0, -0.63652, 0.11667, 0, 0.63652, -0.11667, 2.4, 3.2, -10.5, 0.45009, -0.45009, 0.11667, -0.45009, 0.45009, -0.11667, 1.69706, 4.89706, -10.85, 0.63652, 0, 0.11667, -0.63652, 0, -0.11667, 0, 5.6, -11.2, 0.45009, 0.45009, 0.11667, -0.45009, -0.45009, -0.11667, -1.69706, 4.89706, -11.55, 0, 0.63652, 0.11667, 0, -0.63652, -0.11667, -2.4, 3.2, -11.9, -0.45009, 0.45009, 0.11667, 0.45009, -0.45009, -0.11667, -1.69706, 1.50294, -12.25, -0.63652, 0, 0.11667, 0.63652, 0, -0.11667, 0, 0.8, -12.6, -0.45009, -0.45009, 0.11667, 0.45009, 0.45009, -0.11667, 1.69706, 1.50294, -12.95, 0, -0.63652, 0.11667, 0, 0.63652, -0.11667, 2.4, 3.2, -13.3, 0.45009, -0.45009, 0.11667, -0.45009, 0.45009, -0.11667, 1.69706, 4.89706, -13.65, 0.63652, 0, 0.11667, -0.63652, 0, -0.11667, 0, 5.6, -14, 0.45009, 0.45009, 0.11667, -0.45009, -0.45009, -0.11667, -1.69706, 4.89706, -14.35, 0, 0.63652, 0.11667, 0, -0.63652, -0.11667, -2.4, 3.2, -14.7, -0.45009, 0.45009, 0.11667, 0.45009, -0.45009, -0.11667, -1.69706, 1.50294, -15.05, -0.63652, 0, 0.11667, 0.63652, 0, -0.11667, 0, 0.8, -15.4, -0.45009, -0.45009, 0.11667, 0.45009, 0.45009, -0.11667, 1.69706, 1.50294, -15.75, 0, -0.63652, 0.11667, 0, 0.63652, -0.11667, 2.4, 3.2, -16.1, 0.45009, -0.45009, 0.11667, -0.45009, 0.45009, -0.11667, 1.69706, 4.89706, -16.45, 0.63652, 0, 0.11667, -0.63652, 0, -0.11667, 0, 5.6, -16.8, 0.45009, 0.45009, 0.11667, -0.45009, -0.45009, -0.11667, -1.69706, 4.89706, -17.15, 0, 0.63652, 0.11667, 0, -0.63652, -0.11667, -2.4, 3.2, -17.5, -0.45009, 0.45009, 0.11667, 0.45009, -0.45009, -0.11667, -1.69706, 1.50294, -17.85, -0.63652, 0, 0.11667, 0.63652, 0, -0.11667, 0, 0.8, -18.2, -0.45009, -0.45009, 0.11667, 0.45009, 0.45009, -0.11667, 1.69706, 1.50294, -18.55, 0, -0.63652, 0.11667, 0, 0.63652, -0.11667, 2.4, 3.2, -18.9, 0.45009, -0.45009, 0.11667, -0.45009, 0.45009, -0.11667, 1.69706, 4.89706, -19.25, 0.63652, 0, 0.11667, -0.63652, 0, -0.11667, 0, 5.6, -19.6, 0.45009, 0.45009, 0.11667, -0.45009, -0.45009, -0.11667, -1.69706, 4.89706, -19.95, 0, 0.63652, 0.11667, 0, -0.63652, -0.11667, -2.4, 3.2, -20.3, -0.45009, 0.45009, 0.11667, 0.45009, -0.45009, -0.11667, -1.69706, 1.50294, -20.65, -0.63652, 0, 0.11667, 2.2, 0, -0.385, 0, 0.8, -21, 0, 0, 2.2, 0, 0, -1, 4, 0.8, -25, 0, 0, 1, 0, 0, 0, 4, 0.8, -29),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 46
 
 [node name="GrindTestMap" type="Node3D" node_paths=PackedStringArray("player_spawn")]
 script = ExtResource("1_uc6h5")
@@ -248,6 +270,74 @@ size = Vector3(8, 0.4, 16)
 transform = Transform3D(0.8660254, -0.5, 0, 0.5, 0.8660254, 0, 0, 0, 1, 12, 3.3, 0)
 size = Vector3(6, 0.4, 16)
 
+[node name="Vortex" type="Node3D" parent="NavigationRegion3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 10)
+
+[node name="Sign" type="Label3D" parent="NavigationRegion3D/Vortex"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 30)
+pixel_size = 0.014
+billboard = 2
+outline_modulate = Color(0.1, 0.1, 0.12, 1)
+text = "Vortex"
+font_size = 96
+outline_size = 24
+
+[node name="Rail" parent="NavigationRegion3D/Vortex" instance=ExtResource("5_7mu3e")]
+curve = SubResource("Curve3D_Vortex")
+post_spacing = 20.0
+
+[node name="Wavy" type="Node3D" parent="NavigationRegion3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 10)
+
+[node name="Sign" type="Label3D" parent="NavigationRegion3D/Wavy"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 30)
+pixel_size = 0.014
+billboard = 2
+outline_modulate = Color(0.1, 0.1, 0.12, 1)
+text = "Wavy"
+font_size = 96
+outline_size = 24
+
+[node name="Rail" parent="NavigationRegion3D/Wavy" instance=ExtResource("5_7mu3e")]
+curve = SubResource("Curve3D_Wavy")
+
+[node name="Coil" type="Node3D" parent="NavigationRegion3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, 15)
+
+[node name="Sign" type="Label3D" parent="NavigationRegion3D/Coil"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 13.9, 31)
+pixel_size = 0.014
+billboard = 2
+outline_modulate = Color(0.1, 0.1, 0.12, 1)
+text = "Coil"
+font_size = 96
+outline_size = 24
+
+[node name="RampSign" type="Label3D" parent="NavigationRegion3D/Coil"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 1.6, 35)
+pixel_size = 0.014
+billboard = 2
+outline_modulate = Color(0.1, 0.1, 0.12, 1)
+text = "Coil →"
+font_size = 96
+outline_size = 24
+
+[node name="Platform" type="CSGBox3D" parent="NavigationRegion3D/Coil"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 6.25, 29)
+use_collision = true
+size = Vector3(6, 12.5, 12)
+material = ExtResource("6_bm8e1")
+
+[node name="Ramp" type="CSGBox3D" parent="NavigationRegion3D/Coil"]
+transform = Transform3D(0.7682213, -0.6401844, 0, 0.6401844, 0.7682213, 0, 0, 0, 1, -14.18, 5.866, 31)
+use_collision = true
+size = Vector3(20, 1, 6)
+material = ExtResource("6_bm8e1")
+
+[node name="Rail" parent="NavigationRegion3D/Coil" instance=ExtResource("5_7mu3e")]
+curve = SubResource("Curve3D_Coil")
+post_spacing = 200.0
+
 [node name="FloatingToys" type="Node3D" parent="."]
 script = ExtResource("8_sec7h")
 
@@ -255,4 +345,4 @@ script = ExtResource("8_sec7h")
 spawn_scenarios = Array[ExtResource("10_4hmx3")]([])
 
 [node name="PlayerSpawn" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 49)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.315942, 8.734991, 38.687122)

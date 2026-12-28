@@ -1,4 +1,4 @@
-[gd_scene load_steps=40 format=3 uid="uid://bk0ccn0br1xyt"]
+[gd_scene load_steps=45 format=3 uid="uid://bk0ccn0br1xyt"]
 
 [ext_resource type="PackedScene" uid="uid://cpoy2t7wrlgp8" path="res://assets/blender/dude.blend" id="1_uur0h"]
 [ext_resource type="Material" path="res://actors/player/materials/body.tres" id="2_body"]
@@ -187,11 +187,37 @@ xfade_time = 0.1
 advance_mode = 2
 advance_expression = "get_parent().is_close_to_floor and get_parent().velocity.y < 0.0"
 
+[sub_resource type="AnimationNodeAnimation" id="Grind"]
+animation = &"Grind"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="Attach"]
+xfade_time = 0.12
+priority = 0
+advance_mode = 2
+advance_expression = "get_parent().movement.is_on_rail()"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="RailJump"]
+xfade_time = 0.08
+advance_mode = 2
+advance_expression = "not get_parent().movement.is_on_rail() and get_parent().velocity.y > 0.1"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="RailFall"]
+xfade_time = 0.12
+advance_mode = 2
+advance_expression = "get_parent().movement.is_in_air() and get_parent().velocity.y <= 0.1"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="RailLand"]
+xfade_time = 0.12
+advance_mode = 2
+advance_expression = "not get_parent().movement.is_on_rail() and get_parent().is_on_floor()"
+
 [sub_resource type="AnimationNodeStateMachine" id="AnimationNodeStateMachine_hedxl"]
 states/DoubleJump/node = SubResource("AnimationNodeAnimation_double_jump")
 states/DoubleJump/position = Vector2(1000, 120)
 states/Fall_001/node = SubResource("AnimationNodeAnimation_w6vbd")
 states/Fall_001/position = Vector2(920.36, 246.63501)
+states/Grind/node = SubResource("Grind")
+states/Grind/position = Vector2(1140, 430)
 states/Idle/node = SubResource("AnimationNodeAnimation_uur0h")
 states/Idle/position = Vector2(543, 100)
 states/Jump_001/node = SubResource("AnimationNodeAnimation_xro2f")
@@ -206,7 +232,7 @@ states/Slide_Loop/node = SubResource("AnimationNodeAnimation_slide_loop")
 states/Slide_Loop/position = Vector2(378.5, 560)
 states/Slide_Start/node = SubResource("AnimationNodeAnimation_slide_start")
 states/Slide_Start/position = Vector2(378.5, 420)
-transitions = ["Start", "Idle", SubResource("AnimationNodeStateMachineTransition_w6vbd"), "Idle", "Running", SubResource("AnimationNodeStateMachineTransition_xro2f"), "Running", "Idle", SubResource("AnimationNodeStateMachineTransition_4idja"), "Idle", "Jump_001", SubResource("AnimationNodeStateMachineTransition_bemwy"), "Running", "Jump_001", SubResource("AnimationNodeStateMachineTransition_fkb48"), "Jump_001", "Fall_001", SubResource("AnimationNodeStateMachineTransition_aehsj"), "Fall_001", "Landing_001", SubResource("AnimationNodeStateMachineTransition_b3li2"), "Landing_001", "Running", SubResource("AnimationNodeStateMachineTransition_2egim"), "Running", "Slide_Start", SubResource("AnimationNodeStateMachineTransition_run_slide"), "Slide_Start", "Slide_Loop", SubResource("AnimationNodeStateMachineTransition_slide_start_loop"), "Slide_Start", "Slide_End", SubResource("AnimationNodeStateMachineTransition_slide_start_end"), "Slide_Loop", "Slide_End", SubResource("AnimationNodeStateMachineTransition_slide_loop_end"), "Slide_End", "Running", SubResource("AnimationNodeStateMachineTransition_slide_run"), "Slide_End", "Idle", SubResource("AnimationNodeStateMachineTransition_slide_idle"), "Slide_Start", "Jump_001", SubResource("AnimationNodeStateMachineTransition_slide_start_jump"), "Slide_Loop", "Jump_001", SubResource("AnimationNodeStateMachineTransition_slide_loop_jump"), "Slide_End", "Jump_001", SubResource("AnimationNodeStateMachineTransition_slide_end_jump"), "Idle", "DoubleJump", SubResource("AnimationNodeStateMachineTransition_idle_dj"), "Running", "DoubleJump", SubResource("AnimationNodeStateMachineTransition_run_dj"), "Jump_001", "DoubleJump", SubResource("AnimationNodeStateMachineTransition_jump_dj"), "Fall_001", "DoubleJump", SubResource("AnimationNodeStateMachineTransition_fall_dj"), "DoubleJump", "Fall_001", SubResource("AnimationNodeStateMachineTransition_dj_fall"), "DoubleJump", "Landing_001", SubResource("AnimationNodeStateMachineTransition_dj_land")]
+transitions = ["DoubleJump", "Grind", SubResource("Attach"), "Fall_001", "Grind", SubResource("Attach"), "Idle", "Grind", SubResource("Attach"), "Jump_001", "Grind", SubResource("Attach"), "Landing_001", "Grind", SubResource("Attach"), "Running", "Grind", SubResource("Attach"), "Slide_End", "Grind", SubResource("Attach"), "Slide_Loop", "Grind", SubResource("Attach"), "Slide_Start", "Grind", SubResource("Attach"), "Grind", "Jump_001", SubResource("RailJump"), "Grind", "Fall_001", SubResource("RailFall"), "Grind", "Landing_001", SubResource("RailLand"), "Start", "Idle", SubResource("AnimationNodeStateMachineTransition_w6vbd"), "Idle", "Running", SubResource("AnimationNodeStateMachineTransition_xro2f"), "Running", "Idle", SubResource("AnimationNodeStateMachineTransition_4idja"), "Idle", "Jump_001", SubResource("AnimationNodeStateMachineTransition_bemwy"), "Running", "Jump_001", SubResource("AnimationNodeStateMachineTransition_fkb48"), "Jump_001", "Fall_001", SubResource("AnimationNodeStateMachineTransition_aehsj"), "Fall_001", "Landing_001", SubResource("AnimationNodeStateMachineTransition_b3li2"), "Landing_001", "Running", SubResource("AnimationNodeStateMachineTransition_2egim"), "Running", "Slide_Start", SubResource("AnimationNodeStateMachineTransition_run_slide"), "Slide_Start", "Slide_Loop", SubResource("AnimationNodeStateMachineTransition_slide_start_loop"), "Slide_Start", "Slide_End", SubResource("AnimationNodeStateMachineTransition_slide_start_end"), "Slide_Loop", "Slide_End", SubResource("AnimationNodeStateMachineTransition_slide_loop_end"), "Slide_End", "Running", SubResource("AnimationNodeStateMachineTransition_slide_run"), "Slide_End", "Idle", SubResource("AnimationNodeStateMachineTransition_slide_idle"), "Slide_Start", "Jump_001", SubResource("AnimationNodeStateMachineTransition_slide_start_jump"), "Slide_Loop", "Jump_001", SubResource("AnimationNodeStateMachineTransition_slide_loop_jump"), "Slide_End", "Jump_001", SubResource("AnimationNodeStateMachineTransition_slide_end_jump"), "Idle", "DoubleJump", SubResource("AnimationNodeStateMachineTransition_idle_dj"), "Running", "DoubleJump", SubResource("AnimationNodeStateMachineTransition_run_dj"), "Jump_001", "DoubleJump", SubResource("AnimationNodeStateMachineTransition_jump_dj"), "Fall_001", "DoubleJump", SubResource("AnimationNodeStateMachineTransition_fall_dj"), "DoubleJump", "Fall_001", SubResource("AnimationNodeStateMachineTransition_dj_fall"), "DoubleJump", "Landing_001", SubResource("AnimationNodeStateMachineTransition_dj_land")]
 graph_offset = Vector2(472.63898, 217.55252)
 
 [node name="PlayerMesh" instance=ExtResource("1_uur0h")]

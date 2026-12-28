@@ -1,6 +1,7 @@
 @tool
 class_name GrindRail
 extends Path3D
+uses RailTrack
 
 ## A rail to grind along its curve. Rebuilds its tube and support posts whenever the curve changes, in the editor
 ## too; posts reach down to the rail's own origin, so place the rail node at floor height. The tube's collider is on

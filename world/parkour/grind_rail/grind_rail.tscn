@@ -1,6 +1,6 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=5 format=3 uid="uid://bu1vxg1gdlbeq"]
 
-[ext_resource type="Script" path="res://world/parkour/grind_rail/grind_rail.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://bbuj55p170u5c" path="res://world/parkour/grind_rail/grind_rail.gd" id="1_script"]
 [ext_resource type="Material" path="res://world/parkour/grind_rail/rail.tres" id="2_rail"]
 [ext_resource type="Material" path="res://world/parkour/grind_rail/rail_post.tres" id="3_post"]
 
@@ -21,12 +21,18 @@ post_material = ExtResource("3_post")
 use_collision = true
 collision_layer = 64
 collision_mask = 0
+polygon = PackedVector2Array(0.09, 0, 0.07794229, 0.045, 0.045, 0.07794229, 5.510911e-18, 0.09, -0.045, 0.07794229, -0.07794229, 0.045, -0.09, 1.1021822e-17, -0.07794229, -0.045, -0.045, -0.07794229, -1.6532732e-17, -0.09, 0.045, -0.07794229, 0.07794229, -0.045)
 mode = 2
 path_node = NodePath("..")
 path_interval_type = 0
 path_interval = 0.25
+path_simplify_angle = 0.0
 path_rotation = 2
+path_rotation_accurate = false
 path_local = true
+path_continuous_u = true
+path_u_distance = 1.0
+path_joined = false
 material = ExtResource("2_rail")
 
 [node name="Posts" type="Node3D" parent="."]
